@@ -36,6 +36,7 @@ const (
 	Ordered      Strategy = "rowlock"
 	Serializable Strategy = "serializable"
 	GroupCommit  Strategy = "groupcommit"
+	Splitting    Strategy = "splitting"
 )
 
 type Stats struct {
@@ -87,7 +88,7 @@ func NewWithStrategy(pool *pgxpool.Pool, strategy Strategy) (*Store, error) {
 	if strategy == GroupCommit {
 		return NewWithGroupOptions(pool, GroupOptions{})
 	}
-	if strategy != Ordered && strategy != Serializable {
+	if strategy != Ordered && strategy != Serializable && strategy != Splitting {
 		return nil, errors.New("invalid ledger strategy")
 	}
 	return &Store{pool: pool, strategy: strategy}, nil

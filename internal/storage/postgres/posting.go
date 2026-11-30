@@ -3,6 +3,7 @@ package postgres
 import (
 	"context"
 	"fmt"
+	"math"
 	"math/big"
 	"sort"
 	"time"
@@ -43,7 +44,7 @@ func (s *Store) Apply(ctx context.Context, key string, op domain.Operation) (dom
 		return domain.Result{}, err
 	}
 	result, replay, err := idempotent(ctx, s, "financial", key, op, func(ctx context.Context, tx pgx.Tx) (domain.Result, error) {
-		return s.apply(ctx, tx, op)
+		return s.apply(ctx, tx, op, key)
 	})
 	if err != nil {
 		return domain.Result{}, err
@@ -52,7 +53,7 @@ func (s *Store) Apply(ctx context.Context, key string, op domain.Operation) (dom
 	return result, nil
 }
 
-func (s *Store) apply(ctx context.Context, tx pgx.Tx, op domain.Operation) (domain.Result, error) {
+func (s *Store) apply(ctx context.Context, tx pgx.Tx, op domain.Operation, routeKey string) (domain.Result, error) {
 	entries := op.Entries
 	var reversalOf *string
 	switch op.Kind {
@@ -81,7 +82,7 @@ func (s *Store) apply(ctx context.Context, tx pgx.Tx, op domain.Operation) (doma
 		return domain.Result{}, fmt.Errorf("%w: operation is unavailable", domain.ErrInvalid)
 	}
 
-	id, err := s.post(ctx, tx, op.Kind, entries, reversalOf)
+	id, err := s.post(ctx, tx, op.Kind, entries, reversalOf, routeKey)
 	if err != nil {
 		return domain.Result{}, err
 	}
@@ -110,13 +111,27 @@ func reversedEntries(ctx context.Context, tx pgx.Tx, reference string) ([]domain
 	}
 	defer rows.Close()
 	var entries []domain.Entry
+	type identity struct {
+		account, currency string
+		side              domain.Side
+	}
+	last := make(map[identity]int)
 	for rows.Next() {
 		var entry domain.Entry
 		if err := rows.Scan(&entry.AccountID, &entry.Currency, &entry.Side, &entry.Amount); err != nil {
 			return nil, err
 		}
 		entry.Side = entry.Side.Opposite()
-		entries = append(entries, entry)
+		key := identity{entry.AccountID, entry.Currency, entry.Side}
+		if index, found := last[key]; found {
+			fill := min(entry.Amount, math.MaxInt64-entries[index].Amount)
+			entries[index].Amount += fill
+			entry.Amount -= fill
+		}
+		if entry.Amount > 0 {
+			last[key] = len(entries)
+			entries = append(entries, entry)
+		}
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err
@@ -197,24 +212,43 @@ func validateBalances(entries []domain.Entry, accounts map[string]lockedAccount)
 	return nil
 }
 
-func (s *Store) post(ctx context.Context, tx pgx.Tx, kind domain.OperationKind, entries []domain.Entry, reversalOf *string) (string, error) {
+type physicalEntry struct {
+	domain.Entry
+	shard int
+}
+
+func (s *Store) post(ctx context.Context, tx pgx.Tx, kind domain.OperationKind,
+	entries []domain.Entry, reversalOf *string, routeKey string) (string, error) {
 	if err := domain.ValidateEntries(entries); err != nil {
 		return "", err
 	}
-	accounts, err := s.lockAccounts(ctx, tx, entries)
-	if err != nil {
-		return "", err
-	}
-	if err := validateBalances(entries, accounts); err != nil {
-		return "", err
+	var physical []physicalEntry
+	if s.strategy == Splitting {
+		var err error
+		physical, err = s.routeEntries(ctx, tx, entries, routeKey)
+		if err != nil {
+			return "", err
+		}
+	} else {
+		accounts, err := s.lockAccounts(ctx, tx, entries)
+		if err != nil {
+			return "", err
+		}
+		if err := validateBalances(entries, accounts); err != nil {
+			return "", err
+		}
+		physical = make([]physicalEntry, len(entries))
+		for i, entry := range entries {
+			physical[i] = physicalEntry{Entry: entry}
+		}
 	}
 	id := domain.NewID()
 	if _, err := tx.Exec(ctx, "INSERT INTO ledger_transactions (id,kind,reversal_of) VALUES ($1,$2,$3)", id, kind, reversalOf); err != nil {
 		return "", err
 	}
-	for index, entry := range entries {
+	for index, entry := range physical {
 		_, err := tx.Exec(ctx, `INSERT INTO ledger_entries (transaction_id, entry_no, account_id, shard, currency, side, amount)
-			VALUES ($1,$2,$3,0,$4,$5,$6)`, id, index+1, entry.AccountID, entry.Currency, entry.Side, entry.Amount)
+			VALUES ($1,$2,$3,$4,$5,$6,$7)`, id, index+1, entry.AccountID, entry.shard, entry.Currency, entry.Side, entry.Amount)
 		if err != nil {
 			return "", err
 		}

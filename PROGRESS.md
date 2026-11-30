@@ -54,7 +54,12 @@
 - Added bounded group queues, transaction-scoped advisory protection for cross-partition account sets, per-request savepoints, retry-safe results, and receipts after a synchronous commit. The service selects this mode with `LEDGER_STRATEGY=groupcommit`.
 - `go test -v -count=1 -run '^TestGroup' ./internal/storage/postgres` passed three tests. Verified that another database connection could see the marker only after commit, the worker overrode asynchronous commit, the queue returned backpressure and drained on close, and 32 opposing transfers across distinct worker partitions kept balanced accounts.
 
-## Phase 10 in progress
+## Phase 10 verified
 
-- Adding physical balance shards with a single-shard credit path, ordered aggregate debit authorization, and capacity-aware routing.
+- Added deterministic credit routing, sorted all-shard debit authorization, and capacity-aware retry for credits that do not fit their selected shard. The service selects it with `LEDGER_STRATEGY=splitting`.
+- `go test -v ./internal/storage/postgres -run '^TestSplit' -count=1` passed both integration tests. Verified distribution over physical shards, aggregate overspending protection, independent ledger sum for each shard, one valid posting at the `int64` limit, rejection of an additional unit, and full compensation.
+
+## Phase 11 in progress
+
+- Implementing pending transfer reservations, irreversible terminal states, and the expiration service.
 - No benchmark measurements yet.
