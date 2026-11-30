@@ -68,6 +68,26 @@ func TestBalancedEntriesByCurrency(t *testing.T) {
 	}
 }
 
+func TestDirectionalEntries(t *testing.T) {
+	clearing := Account{AccountSpec: AccountSpec{ID: "clearing", Kind: System, Currency: "INR"}, Normal: Debit}
+	wallet := Account{AccountSpec: AccountSpec{ID: "wallet", Kind: Wallet, Currency: "INR"}, Normal: Credit}
+	deposit, err := DirectionalEntries(Deposit, clearing, wallet, 70)
+	if err != nil || deposit[0].Delta(clearing.Normal) != 70 || deposit[1].Delta(wallet.Normal) != 70 {
+		t.Fatalf("deposit entries: %v, %v", deposit, err)
+	}
+	withdrawal, err := DirectionalEntries(Withdrawal, wallet, clearing, 25)
+	if err != nil || withdrawal[0].Delta(wallet.Normal) != -25 || withdrawal[1].Delta(clearing.Normal) != -25 {
+		t.Fatalf("withdrawal entries: %v, %v", withdrawal, err)
+	}
+	if _, err := DirectionalEntries(Move, wallet, clearing, 1); !errors.Is(err, ErrInvalid) {
+		t.Fatalf("accepted a transfer between unlike normal balances: %v", err)
+	}
+	merchant := Account{AccountSpec: AccountSpec{ID: "merchant", Kind: Merchant, Currency: "USD"}, Normal: Credit}
+	if _, err := DirectionalEntries(Move, wallet, merchant, 1); !errors.Is(err, ErrInvalid) {
+		t.Fatalf("accepted a cross-currency transfer: %v", err)
+	}
+}
+
 func TestPendingStateDeadline(t *testing.T) {
 	deadline := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
 	for _, test := range []struct {

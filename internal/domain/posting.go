@@ -48,6 +48,44 @@ func ValidateEntries(entries []Entry) error {
 	return nil
 }
 
+// DirectionalEntries posts a movement between like-normal accounts, or a
+// customer movement paired with a debit-normal external clearing account.
+func DirectionalEntries(kind OperationKind, source, destination Account, amount int64) ([]Entry, error) {
+	if !ValidCurrency(source.Currency) || source.Currency != destination.Currency {
+		return nil, fmt.Errorf("%w: debit and credit accounts must share a currency", ErrInvalid)
+	}
+	sourceSide, destinationSide := source.Normal.Opposite(), destination.Normal
+	switch kind {
+	case Deposit:
+		if source.Kind != System || destination.Kind == System {
+			return nil, fmt.Errorf("%w: deposits require a system source", ErrInvalid)
+		}
+		sourceSide = source.Normal
+	case Withdrawal:
+		if source.Kind == System || destination.Kind != System {
+			return nil, fmt.Errorf("%w: withdrawals require a system destination", ErrInvalid)
+		}
+		destinationSide = destination.Normal.Opposite()
+	case Move, Reserve, PostPending:
+		if source.Normal != destination.Normal {
+			return nil, fmt.Errorf("%w: transfers require like-normal accounts", ErrInvalid)
+		}
+	default:
+		return nil, fmt.Errorf("%w: unsupported directional posting", ErrInvalid)
+	}
+	entries := []Entry{
+		{AccountID: source.ID, Currency: source.Currency, Side: sourceSide, Amount: amount},
+		{AccountID: destination.ID, Currency: destination.Currency, Side: destinationSide, Amount: amount},
+	}
+	if source.ID == destination.ID {
+		return nil, fmt.Errorf("%w: source and destination must differ", ErrInvalid)
+	}
+	if err := ValidateEntries(entries); err != nil {
+		return nil, err
+	}
+	return entries, nil
+}
+
 type OperationKind string
 
 const (

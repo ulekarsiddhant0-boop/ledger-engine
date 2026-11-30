@@ -8,14 +8,21 @@
 - Installed WSL 3.0.5 and enabled Virtual Machine Platform. Windows returned code 3010, which requires a restart before Docker's WSL 2 backend can be tested. Docker's first launch may also require reviewing its terms.
 - Verified PostgreSQL 17.12 portable binaries from the Windows distribution linked by PostgreSQL.org after installing the official Microsoft Visual C++ runtime. Started a SCRAM-authenticated PostgreSQL cluster bound to 127.0.0.1:55432, created separate `ledger_dev` and `ledger_test` databases and verified `fsync=on` and `synchronous_commit=on`.
 - Dot-source `. .\scripts\Enter-DevEnvironment.ps1` to use the project-local tools and database settings in PowerShell.
+- `.\scripts\LocalPostgres.ps1 -Action Status` confirmed the native server in the Windows user session. Use `-Action Start` after a restart if continuing with the local database.
 - The dev and test Compose services passed configuration validation with `docker compose --env-file .env.example --profile test config --quiet`. Starting those services still requires a working Docker engine.
 
 ## Phase 2 verified
 
 - Added a PostgreSQL-independent model for double-entry postings, account policies, checked arithmetic, fiscal transfer states and canonical idempotency hashes.
-- `go test ./internal/domain` passed. The tests cover currency balancing with wide totals, integer limits, reservation checks, expiration boundaries, and request hashing.
+- `go test ./internal/domain`, `go test -race ./internal/domain`, and `go vet ./internal/domain` passed. The race test used the verified Windows compiler in the Windows user session after the sandbox blocked one compiler subprocess. The tests cover currency balancing with wide totals, integer limits, reservation checks, expiration boundaries, and request hashing.
 
-## Phase 3 in progress
+## Phase 3 verified
 
-- Implementing embedded SQL migrations and PostgreSQL integrity tests against an isolated schema in `ledger_test`.
+- Added embedded SQL migrations, a checksum journal, PostgreSQL connection plumbing, and an isolated test-schema fixture. The schema includes journal posting, materialized balances, reservations, idempotency and operational tables.
+- `go test -count=1 -v ./migrations` passed 13 subtests against PostgreSQL 17.12. Tests cover wide sums, capacity and funds constraints, atomic projection, immutable rows, and the deferred requirement to post a draft before commit.
+- Applied the migrations to `ledger_dev` with `go run ./cmd/migrate`.
+
+## Phase 4 in progress
+
+- Implemented core SQL posting, balance reads, account history, transfers and compensating reversals. Running real PostgreSQL integration tests.
 - No benchmark measurements yet.
