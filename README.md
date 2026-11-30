@@ -42,3 +42,20 @@ If the workspace already contains the portable Windows PostgreSQL fallback, star
 ## Verification status
 
 See [PROGRESS.md](PROGRESS.md) for commands and verified results, and [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) for remaining acceptance criteria.
+
+## Start the core service
+
+Load either the Compose database settings or the portable cluster settings above. In a PowerShell terminal, apply migrations, set distinct credentials, and start the server.
+
+```powershell
+go run ./cmd/migrate
+$env:LEDGER_API_TOKEN = [guid]::NewGuid().ToString('N')
+$env:LEDGER_ADMIN_TOKEN = [guid]::NewGuid().ToString('N')
+go run ./cmd/server
+```
+
+To run the PowerShell demo, open a shell with the same two token values and run the commands below. The demo creates accounts for synthetic funds, deposits 100 minor units, transfers 30, and checks the result of replaying that transfer.
+
+```powershell
+.\scripts\Invoke-LedgerDemo.ps1
+```

@@ -32,7 +32,14 @@
 - Persisted scoped idempotency hashes and outcomes in the same transaction as ledger effects. Added savepoint rollback and durable replay of business rejections.
 - `go test -count=1 -v ./internal/storage/postgres ./migrations` passed all enabled tests. Confirmed one posting across 20 concurrent duplicates, conflict on changed payload, replay of the original business rejection after funding, and exactly one posting outcome when subprocess termination occurred during execution, immediately before commit, or immediately after commit.
 
-## Phase 6 in progress
+## Phase 6 verified for core operations
 
-- Implementing the REST service and API tests for the available operations. Pending, audit, and reconciliation operations will be wired as each storage component is implemented.
+- Added the core REST service with strict JSON validation, server-issued request IDs, request deadlines, structured logs and bearer-token roles. Pending, audit, and reconciliation routes are scheduled with their storage phases.
+- `go test ./...`, `go vet ./...`, and `go build ./...` passed. PostgreSQL-backed tests cover account provisioning, balances, history, deposit, withdrawal, transfer, conflict and reversal.
+- The PowerShell demo sent real requests to the built server on loopback. After replaying a 30-unit transfer the payer held 70 and the payee held 30.
+- `go test -race -count=1 ./internal/domain ./internal/storage/postgres ./migrations` passed, including subprocess crash recovery.
+
+## Phase 7 in progress
+
+- Building a disposable experiment that reproduces stale read and overwrite under READ COMMITTED.
 - No benchmark measurements yet.
