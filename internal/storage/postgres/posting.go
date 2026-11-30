@@ -1,0 +1,222 @@
+package postgres
+
+import (
+	"context"
+	"fmt"
+	"math/big"
+	"sort"
+	"time"
+
+	"github.com/jackc/pgx/v5"
+
+	"ledger-engine/internal/domain"
+)
+
+const transferFields = `id, source_account_id, destination_account_id, currency, amount, state,
+	created_at, expires_at, resolved_at, COALESCE(ledger_transaction_id, '')`
+
+func scanTransfer(row pgx.Row) (domain.Transfer, error) {
+	var transfer domain.Transfer
+	err := row.Scan(&transfer.ID, &transfer.Source, &transfer.Destination, &transfer.Currency, &transfer.Amount,
+		&transfer.State, &transfer.CreatedAt, &transfer.ExpiresAt, &transfer.ResolvedAt, &transfer.LedgerTransactionID)
+	transfer.CreatedAt = transfer.CreatedAt.UTC()
+	if transfer.ExpiresAt != nil {
+		utc := transfer.ExpiresAt.UTC()
+		transfer.ExpiresAt = &utc
+	}
+	if transfer.ResolvedAt != nil {
+		utc := transfer.ResolvedAt.UTC()
+		transfer.ResolvedAt = &utc
+	}
+	return transfer, storageError(err)
+}
+
+func (s *Store) Transfer(ctx context.Context, id string) (domain.Transfer, error) {
+	if !domain.ValidID(id) {
+		return domain.Transfer{}, domain.ErrInvalid
+	}
+	return scanTransfer(s.pool.QueryRow(ctx, "SELECT "+transferFields+" FROM transfers WHERE id = $1", id))
+}
+
+func (s *Store) Apply(ctx context.Context, _ string, op domain.Operation) (domain.Result, error) {
+	if err := op.Validate(); err != nil {
+		return domain.Result{}, err
+	}
+	var result domain.Result
+	err := s.transact(ctx, func(tx pgx.Tx) error {
+		var err error
+		result, err = s.apply(ctx, tx, op)
+		return err
+	})
+	if err != nil {
+		return domain.Result{}, err
+	}
+	return result, nil
+}
+
+func (s *Store) apply(ctx context.Context, tx pgx.Tx, op domain.Operation) (domain.Result, error) {
+	entries := op.Entries
+	var reversalOf *string
+	switch op.Kind {
+	case domain.Deposit, domain.Withdrawal, domain.Move:
+		source, err := getAccount(ctx, tx, op.Source)
+		if err != nil {
+			return domain.Result{}, err
+		}
+		destination, err := getAccount(ctx, tx, op.Destination)
+		if err != nil {
+			return domain.Result{}, err
+		}
+		entries, err = domain.DirectionalEntries(op.Kind, source, destination, op.Amount)
+		if err != nil {
+			return domain.Result{}, err
+		}
+	case domain.Journal:
+	case domain.Reverse:
+		var err error
+		entries, err = reversedEntries(ctx, tx, op.Reference)
+		if err != nil {
+			return domain.Result{}, err
+		}
+		reversalOf = &op.Reference
+	default:
+		return domain.Result{}, fmt.Errorf("%w: operation is unavailable", domain.ErrInvalid)
+	}
+
+	id, err := s.post(ctx, tx, op.Kind, entries, reversalOf)
+	if err != nil {
+		return domain.Result{}, err
+	}
+	result := domain.Result{TransactionID: id}
+	if op.Kind == domain.Deposit || op.Kind == domain.Withdrawal || op.Kind == domain.Move {
+		query := `WITH moments AS (SELECT clock_timestamp() AS now)
+			INSERT INTO transfers (id, source_account_id, destination_account_id, currency, amount, state,
+				created_at, resolved_at, ledger_transaction_id)
+			SELECT $1, $2, $3, $4, $5, 'POSTED', now, now, $6 FROM moments RETURNING ` + transferFields
+		row := tx.QueryRow(ctx, query, domain.NewID(), op.Source, op.Destination, entries[0].Currency, op.Amount, id)
+		transfer, err := scanTransfer(row)
+		if err != nil {
+			return domain.Result{}, err
+		}
+		result.Transfer = &transfer
+	}
+	return result, nil
+}
+
+func reversedEntries(ctx context.Context, tx pgx.Tx, reference string) ([]domain.Entry, error) {
+	rows, err := tx.Query(ctx, `SELECT e.account_id,e.currency,e.side,e.amount
+		FROM ledger_entries e JOIN ledger_transactions t ON t.id = e.transaction_id
+		WHERE t.id = $1 AND t.state = 'POSTED' ORDER BY e.entry_no`, reference)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var entries []domain.Entry
+	for rows.Next() {
+		var entry domain.Entry
+		if err := rows.Scan(&entry.AccountID, &entry.Currency, &entry.Side, &entry.Amount); err != nil {
+			return nil, err
+		}
+		entry.Side = entry.Side.Opposite()
+		entries = append(entries, entry)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	if len(entries) == 0 {
+		return nil, domain.ErrNotFound
+	}
+	return entries, nil
+}
+
+type lockedAccount struct {
+	normal     domain.Side
+	currency   string
+	overdraft  int64
+	posted     int64
+	reserved   int64
+	shardCount int
+}
+
+func (s *Store) lockAccounts(ctx context.Context, tx pgx.Tx, entries []domain.Entry) (map[string]lockedAccount, error) {
+	locks := make(map[string]lockedAccount, len(entries))
+	ids := make([]string, 0, len(entries))
+	for _, entry := range entries {
+		if _, known := locks[entry.AccountID]; !known {
+			ids = append(ids, entry.AccountID)
+			locks[entry.AccountID] = lockedAccount{}
+		}
+	}
+	sort.Strings(ids)
+	start := time.Now()
+	for _, id := range ids {
+		var account lockedAccount
+		err := tx.QueryRow(ctx, `SELECT a.normal, a.currency, a.overdraft, a.shard_count, b.posted, b.reserved
+			FROM account_balances b JOIN accounts a ON a.id = b.account_id
+			WHERE b.account_id = $1 AND b.shard = 0 FOR UPDATE OF b`, id).
+			Scan(&account.normal, &account.currency, &account.overdraft, &account.shardCount, &account.posted, &account.reserved)
+		if err != nil {
+			return nil, storageError(err)
+		}
+		if account.shardCount != 1 {
+			return nil, fmt.Errorf("%w: selected strategy requires unsharded accounts", domain.ErrInvalid)
+		}
+		locks[id] = account
+	}
+	s.lockNanos.Add(uint64(time.Since(start).Nanoseconds()))
+	return locks, nil
+}
+
+func validateBalances(entries []domain.Entry, accounts map[string]lockedAccount) error {
+	totals := make(map[string]*big.Int, len(accounts))
+	for _, entry := range entries {
+		account := accounts[entry.AccountID]
+		if account.currency != entry.Currency {
+			return fmt.Errorf("%w: entry currency differs from account", domain.ErrInvalid)
+		}
+		total := totals[entry.AccountID]
+		if total == nil {
+			total = big.NewInt(account.posted)
+			totals[entry.AccountID] = total
+		}
+		total.Add(total, big.NewInt(entry.Delta(account.normal)))
+	}
+	for id, total := range totals {
+		if !total.IsInt64() {
+			return domain.ErrOverflow
+		}
+		account := accounts[id]
+		if _, err := domain.NewBalance(total.Int64(), account.reserved, account.overdraft); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func (s *Store) post(ctx context.Context, tx pgx.Tx, kind domain.OperationKind, entries []domain.Entry, reversalOf *string) (string, error) {
+	if err := domain.ValidateEntries(entries); err != nil {
+		return "", err
+	}
+	accounts, err := s.lockAccounts(ctx, tx, entries)
+	if err != nil {
+		return "", err
+	}
+	if err := validateBalances(entries, accounts); err != nil {
+		return "", err
+	}
+	id := domain.NewID()
+	if _, err := tx.Exec(ctx, "INSERT INTO ledger_transactions (id,kind,reversal_of) VALUES ($1,$2,$3)", id, kind, reversalOf); err != nil {
+		return "", err
+	}
+	for index, entry := range entries {
+		_, err := tx.Exec(ctx, `INSERT INTO ledger_entries (transaction_id, entry_no, account_id, shard, currency, side, amount)
+			VALUES ($1,$2,$3,0,$4,$5,$6)`, id, index+1, entry.AccountID, entry.Currency, entry.Side, entry.Amount)
+		if err != nil {
+			return "", err
+		}
+	}
+	if _, err := tx.Exec(ctx, "UPDATE ledger_transactions SET state = 'POSTED' WHERE id = $1", id); err != nil {
+		return "", err
+	}
+	return id, nil
+}

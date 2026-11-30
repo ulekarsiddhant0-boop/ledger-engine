@@ -22,7 +22,12 @@
 - `go test -count=1 -v ./migrations` passed 13 subtests against PostgreSQL 17.12. Tests cover wide sums, capacity and funds constraints, atomic projection, immutable rows, and the deferred requirement to post a draft before commit.
 - Applied the migrations to `ledger_dev` with `go run ./cmd/migrate`.
 
-## Phase 4 in progress
+## Phase 4 verified
 
-- Implemented core SQL posting, balance reads, account history, transfers and compensating reversals. Running real PostgreSQL integration tests.
+- Implemented core SQL posting, account and balance reads, history, deposits, withdrawals, transfers and compensating reversals.
+- `go test -v ./internal/storage/postgres -run '^TestOrdered' -count=1` passed both cases. In a synchronized 24-request spend against 100 minor units, 14 transfers of 7 units succeeded. The source retained 2 and the destination received 98. The second case verified history and failed posting rollback.
+
+## Phase 5 in progress
+
+- Adding concurrent request replay and process-termination tests around database commit.
 - No benchmark measurements yet.
