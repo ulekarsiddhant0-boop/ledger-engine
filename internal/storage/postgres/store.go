@@ -4,7 +4,10 @@ package postgres
 import (
 	"context"
 	"errors"
+	"fmt"
+	"math/rand/v2"
 	"sync/atomic"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
@@ -14,9 +17,41 @@ import (
 )
 
 type Store struct {
-	pool      *pgxpool.Pool
-	lockNanos atomic.Uint64
-	crashHook func(crashStage)
+	pool            *pgxpool.Pool
+	strategy        Strategy
+	lockNanos       atomic.Uint64
+	dbTxnNanos      atomic.Uint64
+	dbTxns          atomic.Uint64
+	retries         atomic.Uint64
+	deadlocks       atomic.Uint64
+	deadlockRetries atomic.Uint64
+	exhausted       atomic.Uint64
+	crashHook       func(crashStage)
+}
+
+type Strategy string
+
+const (
+	Ordered      Strategy = "rowlock"
+	Serializable Strategy = "serializable"
+)
+
+type Stats struct {
+	LockNanos            uint64
+	DBTransactionNanos   uint64
+	DBTransactions       uint64
+	SerializationRetries uint64
+	Deadlocks            uint64
+	DeadlockRetries      uint64
+	RetryExhausted       uint64
+}
+
+func (s *Store) Stats() Stats {
+	return Stats{
+		LockNanos: s.lockNanos.Load(), DBTransactionNanos: s.dbTxnNanos.Load(), DBTransactions: s.dbTxns.Load(),
+		SerializationRetries: s.retries.Load(), Deadlocks: s.deadlocks.Load(),
+		DeadlockRetries: s.deadlockRetries.Load(), RetryExhausted: s.exhausted.Load(),
+	}
 }
 
 type crashStage string
@@ -29,7 +64,14 @@ const (
 
 // New uses a caller-owned connection pool.
 func New(pool *pgxpool.Pool) *Store {
-	return &Store{pool: pool}
+	return &Store{pool: pool, strategy: Ordered}
+}
+
+func NewWithStrategy(pool *pgxpool.Pool, strategy Strategy) (*Store, error) {
+	if strategy != Ordered && strategy != Serializable {
+		return nil, errors.New("invalid ledger strategy")
+	}
+	return &Store{pool: pool, strategy: strategy}, nil
 }
 
 func OpenPool(ctx context.Context, connectionURL string) (*pgxpool.Pool, error) {
@@ -62,17 +104,61 @@ type queries interface {
 }
 
 func (s *Store) transact(ctx context.Context, operation func(pgx.Tx) error) error {
-	tx, err := s.pool.Begin(ctx)
+	options := pgx.TxOptions{IsoLevel: pgx.ReadCommitted}
+	if s.strategy == Serializable {
+		options.IsoLevel = pgx.Serializable
+	}
+	const maxAttempts = 6
+	for attempt := 0; ; attempt++ {
+		err := s.transactOnce(ctx, options, operation)
+		var failure *pgconn.PgError
+		if !errors.As(err, &failure) {
+			return storageError(err)
+		}
+		if failure.Code == "40P01" {
+			s.deadlocks.Add(1)
+		}
+		if s.strategy != Serializable || (failure.Code != "40001" && failure.Code != "40P01") {
+			return storageError(err)
+		}
+		if attempt+1 == maxAttempts {
+			s.exhausted.Add(1)
+			return fmt.Errorf("%w: transaction retry budget exhausted", domain.ErrBusy)
+		}
+		upper := time.Millisecond << attempt
+		delay := upper/2 + time.Duration(rand.Int64N(int64(upper/2)))
+		timer := time.NewTimer(delay)
+		select {
+		case <-ctx.Done():
+			timer.Stop()
+			return ctx.Err()
+		case <-timer.C:
+		}
+		if failure.Code == "40001" {
+			s.retries.Add(1)
+		} else {
+			s.deadlockRetries.Add(1)
+		}
+	}
+}
+
+func (s *Store) transactOnce(ctx context.Context, options pgx.TxOptions, operation func(pgx.Tx) error) error {
+	started := time.Now()
+	defer func() {
+		s.dbTxns.Add(1)
+		s.dbTxnNanos.Add(uint64(time.Since(started).Nanoseconds()))
+	}()
+	tx, err := s.pool.BeginTx(ctx, options)
 	if err != nil {
 		return err
 	}
 	defer tx.Rollback(ctx)
 	if err := operation(tx); err != nil {
-		return storageError(err)
+		return err
 	}
 	s.atCrashBoundary(beforeCommit)
 	if err := tx.Commit(ctx); err != nil {
-		return storageError(err)
+		return err
 	}
 	s.atCrashBoundary(afterCommit)
 	return nil

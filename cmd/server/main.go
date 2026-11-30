@@ -44,7 +44,15 @@ func run(ctx context.Context, logger *slog.Logger) error {
 		return errors.New("connect to PostgreSQL using DATABASE_URL")
 	}
 	defer pool.Close()
-	handler, err := api.New(postgres.New(pool), api.Config{
+	strategy := postgres.Strategy(os.Getenv("LEDGER_STRATEGY"))
+	if strategy == "" {
+		strategy = postgres.Ordered
+	}
+	store, err := postgres.NewWithStrategy(pool, strategy)
+	if err != nil {
+		return err
+	}
+	handler, err := api.New(store, api.Config{
 		APIToken: os.Getenv("LEDGER_API_TOKEN"), AdminToken: os.Getenv("LEDGER_ADMIN_TOKEN"),
 		RequestTimeout: timeout, Logger: logger,
 	})

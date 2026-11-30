@@ -44,7 +44,12 @@
 - Added an explicitly enabled READ COMMITTED baseline using separate experimental tables in a verified disposable schema.
 - The deterministic two-reader test confirmed that both 30-unit requests committed, but the materialized payer/payee amounts were 70/30 compared with 40/60 from the authoritative journal. Five repetitions passed. Also verified rejection of the development database and public schema.
 
-## Phase 8 in progress
+## Phase 8 verified
 
-- Adding SERIALIZABLE transactions and bounded retries.
+- Added optimistic PostgreSQL SERIALIZABLE transactions using snapshot balance reads, bounded retry, jitter and context cancellation. The service selects it with `LEDGER_STRATEGY=serializable`.
+- `go test -v ./internal/storage/postgres -run '^TestSerializable' -count=1` passed both integration cases. Verified PostgreSQL's active isolation level, single financial posting after forced SQLSTATE 40001, bounded exhaustion without persisting the key, and successful reuse after removing the injected failure.
+
+## Phase 9 in progress
+
+- Implementing a bounded, per-shard group-commit queue with receipt after durable commit.
 - No benchmark measurements yet.

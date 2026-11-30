@@ -146,12 +146,16 @@ func (s *Store) lockAccounts(ctx context.Context, tx pgx.Tx, entries []domain.En
 		}
 	}
 	sort.Strings(ids)
+	query := `SELECT a.normal, a.currency, a.overdraft, a.shard_count, b.posted, b.reserved
+			FROM account_balances b JOIN accounts a ON a.id = b.account_id
+			WHERE b.account_id = $1 AND b.shard = 0`
+	if s.strategy != Serializable {
+		query += " FOR UPDATE OF b"
+	}
 	start := time.Now()
 	for _, id := range ids {
 		var account lockedAccount
-		err := tx.QueryRow(ctx, `SELECT a.normal, a.currency, a.overdraft, a.shard_count, b.posted, b.reserved
-			FROM account_balances b JOIN accounts a ON a.id = b.account_id
-			WHERE b.account_id = $1 AND b.shard = 0 FOR UPDATE OF b`, id).
+		err := tx.QueryRow(ctx, query, id).
 			Scan(&account.normal, &account.currency, &account.overdraft, &account.shardCount, &account.posted, &account.reserved)
 		if err != nil {
 			return nil, storageError(err)
@@ -161,7 +165,9 @@ func (s *Store) lockAccounts(ctx context.Context, tx pgx.Tx, entries []domain.En
 		}
 		locks[id] = account
 	}
-	s.lockNanos.Add(uint64(time.Since(start).Nanoseconds()))
+	if s.strategy != Serializable {
+		s.lockNanos.Add(uint64(time.Since(start).Nanoseconds()))
+	}
 	return locks, nil
 }
 

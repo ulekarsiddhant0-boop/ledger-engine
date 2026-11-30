@@ -1,0 +1,201 @@
+openapi: 3.1.0
+info:
+  title: Ledger Engine API
+  version: 0.1.0
+  description: A double-entry research ledger for synthetic funds. Amounts use integer minor units.
+servers:
+  - url: http://127.0.0.1:8080
+security:
+  - clientToken: []
+  - adminToken: []
+paths:
+  /health:
+    get:
+      operationId: health
+      security: []
+      responses:
+        "200": {description: Server is running}
+  /ready:
+    get:
+      operationId: ready
+      security: []
+      responses:
+        "200": {description: PostgreSQL is reachable}
+        "503": {$ref: "#/components/responses/Problem"}
+  /accounts:
+    post:
+      operationId: createAccount
+      description: System, fee, and settlement account creation requires the administrator token.
+      parameters: [{$ref: "#/components/parameters/Key"}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [kind, currency]
+              properties:
+                id: {$ref: "#/components/schemas/Id"}
+                kind: {type: string, enum: [system, wallet, merchant, fee, settlement]}
+                currency: {type: string, pattern: "^[A-Z]{3}$"}
+                overdraft: {type: integer, minimum: 0, format: int64}
+                shards: {type: integer, minimum: 1, maximum: 32}
+      responses:
+        "201": {description: Account created or original creation replayed}
+        default: {$ref: "#/components/responses/Problem"}
+  /accounts/{id}:
+    parameters: [{$ref: "#/components/parameters/Id"}]
+    get:
+      operationId: getAccount
+      responses:
+        "200": {description: Account details}
+        default: {$ref: "#/components/responses/Problem"}
+  /accounts/{id}/balance:
+    parameters: [{$ref: "#/components/parameters/Id"}]
+    get:
+      operationId: getBalance
+      responses:
+        "200":
+          description: Posted, reserved, and available balance
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [posted, reserved, available]
+                properties:
+                  posted: {type: integer, format: int64}
+                  reserved: {type: integer, format: int64, minimum: 0}
+                  available: {type: integer, format: int64}
+        default: {$ref: "#/components/responses/Problem"}
+  /accounts/{id}/transactions:
+    parameters: [{$ref: "#/components/parameters/Id"}]
+    get:
+      operationId: accountHistory
+      parameters:
+        - name: limit
+          in: query
+          schema: {type: integer, minimum: 1, maximum: 500, default: 50}
+      responses:
+        "200": {description: Most recent ledger entries first}
+        default: {$ref: "#/components/responses/Problem"}
+  /deposits:
+    post:
+      operationId: deposit
+      security: [{adminToken: []}]
+      description: Use a debit-normal clearing system account as the source.
+      parameters: [{$ref: "#/components/parameters/Key"}]
+      requestBody: {$ref: "#/components/requestBodies/Directional"}
+      responses:
+        "201": {description: Deposit posted or replayed}
+        default: {$ref: "#/components/responses/Problem"}
+  /withdrawals:
+    post:
+      operationId: withdraw
+      security: [{adminToken: []}]
+      description: Use a debit-normal clearing system account as the destination.
+      parameters: [{$ref: "#/components/parameters/Key"}]
+      requestBody: {$ref: "#/components/requestBodies/Directional"}
+      responses:
+        "201": {description: Withdrawal posted or replayed}
+        default: {$ref: "#/components/responses/Problem"}
+  /transfers:
+    post:
+      operationId: createTransfer
+      parameters: [{$ref: "#/components/parameters/Key"}]
+      requestBody: {$ref: "#/components/requestBodies/Directional"}
+      responses:
+        "201": {description: Transfer posted or replayed}
+        default: {$ref: "#/components/responses/Problem"}
+  /transfers/{id}:
+    parameters: [{$ref: "#/components/parameters/Id"}]
+    get:
+      operationId: getTransfer
+      responses:
+        "200": {description: Transfer details and state}
+        default: {$ref: "#/components/responses/Problem"}
+  /transactions:
+    post:
+      operationId: postJournal
+      security: [{adminToken: []}]
+      parameters: [{$ref: "#/components/parameters/Key"}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [entries]
+              properties:
+                entries:
+                  type: array
+                  minItems: 2
+                  maxItems: 256
+                  items:
+                    $ref: "#/components/schemas/Entry"
+      responses:
+        "201": {description: Journal posted or replayed}
+        default: {$ref: "#/components/responses/Problem"}
+  /transactions/{id}/reverse:
+    parameters: [{$ref: "#/components/parameters/Id"}]
+    post:
+      operationId: reverseTransaction
+      security: [{adminToken: []}]
+      parameters: [{$ref: "#/components/parameters/Key"}]
+      responses:
+        "201": {description: Compensating transaction posted or replayed}
+        default: {$ref: "#/components/responses/Problem"}
+components:
+  securitySchemes:
+    clientToken: {type: http, scheme: bearer}
+    adminToken: {type: http, scheme: bearer}
+  schemas:
+    Id:
+      type: string
+      pattern: "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+    Entry:
+      type: object
+      additionalProperties: false
+      required: [account_id, currency, side, amount]
+      properties:
+        account_id: {$ref: "#/components/schemas/Id"}
+        currency: {type: string, pattern: "^[A-Z]{3}$"}
+        side: {type: string, enum: [debit, credit]}
+        amount: {type: integer, minimum: 1, format: int64}
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: {$ref: "#/components/schemas/Id"}
+    Key:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema: {$ref: "#/components/schemas/Id"}
+  requestBodies:
+    Directional:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required: [source, destination, amount]
+            properties:
+              source: {$ref: "#/components/schemas/Id"}
+              destination: {$ref: "#/components/schemas/Id"}
+              amount: {type: integer, format: int64, minimum: 1}
+  responses:
+    Problem:
+      description: Request failed
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [code, message, request_id]
+            properties:
+              code: {type: string}
+              message: {type: string}
+              request_id: {$ref: "#/components/schemas/Id"}
