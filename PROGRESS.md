@@ -39,7 +39,12 @@
 - The PowerShell demo sent real requests to the built server on loopback. After replaying a 30-unit transfer the payer held 70 and the payee held 30.
 - `go test -race -count=1 ./internal/domain ./internal/storage/postgres ./migrations` passed, including subprocess crash recovery.
 
-## Phase 7 in progress
+## Phase 7 verified
 
-- Building a disposable experiment that reproduces stale read and overwrite under READ COMMITTED.
+- Added an explicitly enabled READ COMMITTED baseline using separate experimental tables in a verified disposable schema.
+- The deterministic two-reader test confirmed that both 30-unit requests committed, but the materialized payer/payee amounts were 70/30 compared with 40/60 from the authoritative journal. Five repetitions passed. Also verified rejection of the development database and public schema.
+
+## Phase 8 in progress
+
+- Adding SERIALIZABLE transactions and bounded retries.
 - No benchmark measurements yet.
