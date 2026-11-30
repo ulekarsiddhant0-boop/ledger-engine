@@ -8,6 +8,7 @@ import (
 	"os"
 	"os/signal"
 	"strconv"
+	"sync/atomic"
 	"syscall"
 	"time"
 
@@ -27,7 +28,7 @@ func main() {
 	}
 }
 
-func run(ctx context.Context, logger *slog.Logger) error {
+func run(ctx context.Context, logger *slog.Logger) (runErr error) {
 	address := os.Getenv("LEDGER_ADDR")
 	if address == "" {
 		address = "127.0.0.1:8080"
@@ -38,6 +39,14 @@ func run(ctx context.Context, logger *slog.Logger) error {
 		timeout, err = time.ParseDuration(value)
 		if err != nil || timeout <= 0 || timeout > time.Minute {
 			return errors.New("LEDGER_REQUEST_TIMEOUT must be a positive duration no greater than one minute")
+		}
+	}
+	expireEvery := time.Second
+	if value := os.Getenv("LEDGER_EXPIRATION_INTERVAL"); value != "" {
+		var err error
+		expireEvery, err = time.ParseDuration(value)
+		if err != nil || expireEvery <= 0 || expireEvery > time.Hour {
+			return errors.New("LEDGER_EXPIRATION_INTERVAL must be a positive duration no greater than one hour")
 		}
 	}
 	startup, cancel := context.WithTimeout(ctx, 10*time.Second)
@@ -62,13 +71,30 @@ func run(ctx context.Context, logger *slog.Logger) error {
 			logger.Error("ledger writer shutdown incomplete")
 		}
 	}()
+	var expired atomic.Uint64
 	handler, err := api.New(store, api.Config{
 		APIToken: os.Getenv("LEDGER_API_TOKEN"), AdminToken: os.Getenv("LEDGER_ADMIN_TOKEN"),
 		RequestTimeout: timeout, Logger: logger,
+		Metrics: func() []api.Metric { return ledgerMetrics(store, &expired) },
 	})
 	if err != nil {
 		return err
 	}
+	finishProfiles, err := startProfiles(os.Getenv("LEDGER_CPU_PROFILE"), os.Getenv("LEDGER_HEAP_PROFILE"))
+	if err != nil {
+		return err
+	}
+	defer func() { runErr = errors.Join(runErr, finishProfiles()) }()
+	worker, stopWorker := context.WithCancel(ctx)
+	stopped := make(chan struct{})
+	go func() {
+		defer close(stopped)
+		expireTransfers(worker, store, expireEvery, logger, &expired)
+	}()
+	defer func() {
+		stopWorker()
+		<-stopped
+	}()
 	server := &http.Server{
 		Addr: address, Handler: handler, ReadHeaderTimeout: 3 * time.Second,
 		ReadTimeout: timeout, WriteTimeout: timeout + 3*time.Second,
@@ -94,6 +120,28 @@ func run(ctx context.Context, logger *slog.Logger) error {
 		}
 	}
 	return nil
+}
+
+func expireTransfers(ctx context.Context, store *postgres.Store, interval time.Duration, logger *slog.Logger, expired *atomic.Uint64) {
+	timer := time.NewTicker(interval)
+	defer timer.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-timer.C:
+			query, cancel := context.WithTimeout(ctx, 10*time.Second)
+			count, err := store.ExpirePending(query, 100)
+			cancel()
+			if err != nil && ctx.Err() == nil {
+				logger.Warn("pending transfer expiration failed")
+			}
+			if count > 0 {
+				expired.Add(uint64(count))
+				logger.Info("pending transfers expired", "count", count)
+			}
+		}
+	}
 }
 
 func newStore(pool *pgxpool.Pool, strategy postgres.Strategy) (*postgres.Store, error) {

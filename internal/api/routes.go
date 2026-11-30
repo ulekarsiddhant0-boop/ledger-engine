@@ -21,8 +21,11 @@ func (s *server) register(mux *http.ServeMux) {
 	mux.HandleFunc("POST /withdrawals", s.authorize(administrator, s.directional(domain.Withdrawal)))
 	mux.HandleFunc("POST /transfers", s.authorize(client, s.directional(domain.Move)))
 	mux.HandleFunc("GET /transfers/{id}", s.authorize(client, s.transfer))
+	s.registerPending(mux)
 	mux.HandleFunc("POST /transactions", s.authorize(administrator, s.journal))
 	mux.HandleFunc("POST /transactions/{id}/reverse", s.authorize(administrator, s.reverse))
+	s.registerAudit(mux)
+	s.registerReconciliation(mux)
 }
 
 func health(w http.ResponseWriter, _ *http.Request) {
@@ -119,7 +122,7 @@ func (s *server) directional(kind domain.OperationKind) http.HandlerFunc {
 		}
 		s.apply(w, r, key, domain.Operation{
 			Kind: kind, Source: body.Source, Destination: body.Destination, Amount: body.Amount,
-		})
+		}, http.StatusCreated)
 	}
 }
 
@@ -134,7 +137,7 @@ func (s *server) journal(w http.ResponseWriter, r *http.Request) {
 	if !readJSON(w, r, &body) {
 		return
 	}
-	s.apply(w, r, key, domain.Operation{Kind: domain.Journal, Entries: body.Entries})
+	s.apply(w, r, key, domain.Operation{Kind: domain.Journal, Entries: body.Entries}, http.StatusCreated)
 }
 
 func (s *server) reverse(w http.ResponseWriter, r *http.Request) {
@@ -142,10 +145,10 @@ func (s *server) reverse(w http.ResponseWriter, r *http.Request) {
 	if !ok || !emptyBody(w, r) {
 		return
 	}
-	s.apply(w, r, key, domain.Operation{Kind: domain.Reverse, Reference: r.PathValue("id")})
+	s.apply(w, r, key, domain.Operation{Kind: domain.Reverse, Reference: r.PathValue("id")}, http.StatusCreated)
 }
 
-func (s *server) apply(w http.ResponseWriter, r *http.Request, key string, op domain.Operation) {
+func (s *server) apply(w http.ResponseWriter, r *http.Request, key string, op domain.Operation, successStatus int) {
 	if err := op.Validate(); err != nil {
 		writeError(w, r, err)
 		return
@@ -158,5 +161,5 @@ func (s *server) apply(w http.ResponseWriter, r *http.Request, key string, op do
 	if result.Transfer != nil {
 		w.Header().Set("Location", "/transfers/"+result.Transfer.ID)
 	}
-	writeJSON(w, http.StatusCreated, result)
+	writeJSON(w, successStatus, result)
 }

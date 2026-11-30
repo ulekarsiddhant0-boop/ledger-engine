@@ -13,6 +13,7 @@ sequenceDiagram
     Service->>PostgreSQL: Insert key claim inside transaction
     alt First request
         Service->>PostgreSQL: Apply ledger changes in savepoint
+        Service->>PostgreSQL: Append audit and outbox events for successful financial writes
         Service->>PostgreSQL: Save result and commit
         PostgreSQL-->>Service: Commit confirmed
     else Request already committed
@@ -21,7 +22,7 @@ sequenceDiagram
     Service-->>Client: Return original outcome
 ```
 
-The request claim, financial changes, and result commit atomically. Business rejections roll back the operation savepoint and persist the rejection in the outer transaction. Transient database failures roll back the claim along with the operation, which permits retry. Database constraints require a result for every committed claim.
+The request claim, financial changes, audit event, outbox event, and result commit atomically. Business rejections roll back the operation savepoint and persist the rejection in the outer transaction. Transient database failures or event-write failures roll back the claim along with the operation, which permits retry. Database constraints require a result for every committed claim.
 
 The PostgreSQL integration suite sent 20 concurrent requests using the same key and observed one posting. Subprocess tests exited during execution, before commit, and after commit. Retrying each case produced one financial effect. A reply can be lost or delivered multiple times over the network, so clients should use the saved result to identify the committed operation.
 

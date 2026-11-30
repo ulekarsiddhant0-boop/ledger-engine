@@ -114,6 +114,42 @@ paths:
       responses:
         "200": {description: Transfer details and state}
         default: {$ref: "#/components/responses/Problem"}
+  /transfers/pending:
+    post:
+      operationId: reserveTransfer
+      parameters: [{$ref: "#/components/parameters/Key"}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [source, destination, amount, ttl_seconds]
+              properties:
+                source: {$ref: "#/components/schemas/Id"}
+                destination: {$ref: "#/components/schemas/Id"}
+                amount: {type: integer, format: int64, minimum: 1}
+                ttl_seconds: {type: integer, minimum: 1, maximum: 2592000}
+      responses:
+        "201": {description: Funds reserved or original reservation response replayed}
+        default: {$ref: "#/components/responses/Problem"}
+  /transfers/{id}/post:
+    parameters: [{$ref: "#/components/parameters/Id"}]
+    post:
+      operationId: postPendingTransfer
+      parameters: [{$ref: "#/components/parameters/Key"}]
+      responses:
+        "200": {description: Pending transfer posted or replayed}
+        default: {$ref: "#/components/responses/Problem"}
+  /transfers/{id}/void:
+    parameters: [{$ref: "#/components/parameters/Id"}]
+    post:
+      operationId: voidPendingTransfer
+      parameters: [{$ref: "#/components/parameters/Key"}]
+      responses:
+        "200": {description: Funds released or original void response replayed}
+        default: {$ref: "#/components/responses/Problem"}
   /transactions:
     post:
       operationId: postJournal
@@ -146,11 +182,115 @@ paths:
       responses:
         "201": {description: Compensating transaction posted or replayed}
         default: {$ref: "#/components/responses/Problem"}
+  /audit:
+    get:
+      operationId: listAudit
+      security: [{adminToken: []}]
+      description: Lists events by shard and sequence. Specify a shard to page with the last observed sequence.
+      parameters:
+        - name: shard
+          in: query
+          schema: {type: integer, minimum: 0, maximum: 2147483647}
+        - name: after
+          in: query
+          description: Exclusive sequence cursor. Requires shard.
+          schema: {type: integer, format: int64, minimum: 0, default: 0}
+        - name: limit
+          in: query
+          schema: {type: integer, minimum: 1, maximum: 500, default: 100}
+      responses:
+        "200":
+          description: Audit events
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: "#/components/schemas/AuditEvent"}
+        default: {$ref: "#/components/responses/Problem"}
+  /audit/verify:
+    post:
+      operationId: verifyAudit
+      security: [{adminToken: []}]
+      responses:
+        "200":
+          description: Verification result from one database snapshot
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [valid, chains, events]
+                properties:
+                  valid: {type: boolean}
+                  chains: {type: integer, minimum: 0}
+                  events: {type: integer, format: int64, minimum: 0}
+                  issue: {type: string}
+        default: {$ref: "#/components/responses/Problem"}
+  /reconcile:
+    get:
+      operationId: reconcileLedger
+      security: [{adminToken: []}]
+      parameters:
+        - name: limit
+          in: query
+          description: Maximum findings included in the response. The total covers the entire snapshot.
+          schema: {type: integer, minimum: 1, maximum: 1000, default: 100}
+      responses:
+        "200":
+          description: Reconciliation report from one database snapshot
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Reconciliation"}
+        default: {$ref: "#/components/responses/Problem"}
+  /metrics:
+    get:
+      operationId: scrapeMetrics
+      security: [{adminToken: []}]
+      responses:
+        "200":
+          description: Prometheus text exposition
+          content:
+            text/plain:
+              schema: {type: string}
+        default: {$ref: "#/components/responses/Problem"}
 components:
   securitySchemes:
     clientToken: {type: http, scheme: bearer}
     adminToken: {type: http, scheme: bearer}
   schemas:
+    AuditEvent:
+      type: object
+      required: [shard, sequence, id, type, payload, previous_hash, hash, occurred_at]
+      properties:
+        shard: {type: integer, minimum: 0}
+        sequence: {type: integer, format: int64, minimum: 1}
+        id: {$ref: "#/components/schemas/Id"}
+        type: {type: string}
+        transaction_id: {$ref: "#/components/schemas/Id"}
+        payload: {type: object}
+        previous_hash: {type: string, contentEncoding: base64}
+        hash: {type: string, contentEncoding: base64}
+        occurred_at: {type: string, format: date-time}
+    Reconciliation:
+      type: object
+      required: [snapshot_at, clean, total_findings, findings]
+      properties:
+        snapshot_at: {type: string, format: date-time}
+        clean: {type: boolean}
+        total_findings: {type: integer, format: int64, minimum: 0}
+        findings:
+          type: array
+          items:
+            type: object
+            required: [code]
+            properties:
+              code: {type: string}
+              account_id: {$ref: "#/components/schemas/Id"}
+              shard: {type: integer, minimum: 0}
+              transaction_id: {$ref: "#/components/schemas/Id"}
+              transfer_id: {$ref: "#/components/schemas/Id"}
+              currency: {type: string, pattern: "^[A-Z]{3}$"}
+              expected: {type: string}
+              actual: {type: string}
     Id:
       type: string
       pattern: "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"

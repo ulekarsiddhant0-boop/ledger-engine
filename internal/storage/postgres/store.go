@@ -67,6 +67,8 @@ func (s *Store) Stats() Stats {
 		result.GroupRequests = group.GroupRequests
 		result.QueueNanos = group.QueueNanos
 		result.GroupCommitNanos = group.GroupCommitNanos
+		result.DBTransactions = group.DBTransactions
+		result.DBTransactionNanos = group.DBTxnNanos
 	}
 	return result
 }

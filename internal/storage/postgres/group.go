@@ -55,6 +55,8 @@ type groupStats struct {
 	GroupRequests    uint64
 	QueueNanos       uint64
 	GroupCommitNanos uint64
+	DBTransactions   uint64
+	DBTxnNanos       uint64
 }
 
 const (
@@ -89,6 +91,8 @@ type groupWriter struct {
 	requests   atomic.Uint64
 	queueNanos atomic.Uint64
 	commitTime atomic.Uint64
+	dbTxns     atomic.Uint64
+	dbTxnNanos atomic.Uint64
 }
 
 func newGroupWriter(pool *pgxpool.Pool, config GroupOptions) (*groupWriter, error) {
@@ -190,6 +194,7 @@ func (w *groupWriter) stats() groupStats {
 	return groupStats{
 		QueueDepth: uint64(w.queueDepth.Load()), GroupBatches: w.batches.Load(), GroupRequests: w.requests.Load(),
 		QueueNanos: w.queueNanos.Load(), GroupCommitNanos: w.commitTime.Load(),
+		DBTransactions: w.dbTxns.Load(), DBTxnNanos: w.dbTxnNanos.Load(),
 	}
 }
 
@@ -273,8 +278,14 @@ func lockGroupAccounts(ctx context.Context, tx pgx.Tx, batch []*groupRequest) (b
 }
 
 func (w *groupWriter) commitBatch(shard int, batch []*groupRequest) ([]error, error) {
+	started := time.Now()
+	defer func() {
+		w.dbTxns.Add(1)
+		w.dbTxnNanos.Add(uint64(time.Since(started).Nanoseconds()))
+	}()
 	ctx, cancel := context.WithTimeout(w.ctx, w.config.TransactionTimeout)
 	defer cancel()
+	ctx = context.WithValue(ctx, groupAuditShardKey{}, shard)
 	tx, err := w.pool.BeginTx(ctx, pgx.TxOptions{IsoLevel: pgx.ReadCommitted})
 	if err != nil {
 		return nil, err

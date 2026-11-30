@@ -35,7 +35,7 @@ func (s *Store) CreateAccount(ctx context.Context, key string, requested domain.
 			VALUES ($1,$2,$3,$4,$5,$6) RETURNING `+accountFields,
 			a.ID, a.Kind, a.Currency, a.Overdraft, a.Shards, a.Kind.NormalSide())
 		return scanAccount(row)
-	})
+	}, nil)
 	if err != nil {
 		return domain.Account{}, err
 	}

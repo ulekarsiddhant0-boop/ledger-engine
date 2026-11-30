@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "seed": 20261130,
+  "wallets": 12,
+  "merchants": 8,
+  "jobs": 100,
+  "warmup_jobs": 20,
+  "repeats": 1,
+  "connections": 12,
+  "shards": 8,
+  "request_timeout_ms": 10000,
+  "groups": [
+    {
+      "workload": "transfers",
+      "strategies": ["rowlock", "serializable", "groupcommit", "splitting"],
+      "theta": [0, 0.9, 1.1],
+      "workers": [4]
+    },
+    {
+      "workload": "mixed",
+      "strategies": ["rowlock", "serializable", "groupcommit", "splitting"],
+      "theta": [1.1],
+      "workers": [4]
+    }
+  ]
+}

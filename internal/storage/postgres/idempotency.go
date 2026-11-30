@@ -53,7 +53,8 @@ type operationResponse[T any] struct {
 }
 
 func idempotent[T any](ctx context.Context, store *Store, scope, key string, request any,
-	operation func(context.Context, pgx.Tx) (T, error)) (T, bool, error) {
+	operation func(context.Context, pgx.Tx) (T, error),
+	record func(context.Context, pgx.Tx, T) error) (T, bool, error) {
 	var zero T
 	if !domain.ValidID(key) {
 		return zero, false, fmt.Errorf("%w: invalid idempotency key", domain.ErrInvalid)
@@ -96,6 +97,11 @@ func idempotent[T any](ctx context.Context, store *Store, scope, key string, req
 		}
 		value, err := operation(ctx, savepoint)
 		if err == nil {
+			if record != nil {
+				if err := record(ctx, savepoint, value); err != nil {
+					return err
+				}
+			}
 			if err := savepoint.Commit(ctx); err != nil {
 				return err
 			}

@@ -11,6 +11,7 @@ import (
 	"github.com/jackc/pgx/v5"
 
 	"ledger-engine/internal/domain"
+	"ledger-engine/internal/outbox"
 )
 
 const transferFields = `id, source_account_id, destination_account_id, currency, amount, state,
@@ -43,8 +44,21 @@ func (s *Store) Apply(ctx context.Context, key string, op domain.Operation) (dom
 	if err := op.Validate(); err != nil {
 		return domain.Result{}, err
 	}
-	result, replay, err := idempotent(ctx, s, "financial", key, op, func(ctx context.Context, tx pgx.Tx) (domain.Result, error) {
+	scope := "financial"
+	if op.Kind == domain.Expire {
+		scope = "expiration"
+	}
+	result, replay, err := idempotent(ctx, s, scope, key, op, func(ctx context.Context, tx pgx.Tx) (domain.Result, error) {
 		return s.apply(ctx, tx, op, key)
+	}, func(ctx context.Context, tx pgx.Tx, result domain.Result) error {
+		payload := struct {
+			Operation domain.Operation `json:"operation"`
+			Result    domain.Result    `json:"result"`
+		}{op, result}
+		if err := appendAudit(ctx, tx, key, string(op.Kind), result.TransactionID, payload); err != nil {
+			return err
+		}
+		return outbox.Record(ctx, tx, string(op.Kind), result)
 	})
 	if err != nil {
 		return domain.Result{}, err
@@ -57,6 +71,10 @@ func (s *Store) apply(ctx context.Context, tx pgx.Tx, op domain.Operation, route
 	entries := op.Entries
 	var reversalOf *string
 	switch op.Kind {
+	case domain.Reserve:
+		return s.reserve(ctx, tx, op)
+	case domain.PostPending, domain.VoidPending, domain.Expire:
+		return s.resolvePending(ctx, tx, op, routeKey)
 	case domain.Deposit, domain.Withdrawal, domain.Move:
 		source, err := getAccount(ctx, tx, op.Source)
 		if err != nil {

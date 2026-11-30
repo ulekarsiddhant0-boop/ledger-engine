@@ -1,0 +1,5347 @@
+{
+  "version": 1,
+  "config": {
+    "version": 1,
+    "seed": 20261130,
+    "wallets": 12,
+    "merchants": 8,
+    "jobs": 50,
+    "warmup_jobs": 12,
+    "repeats": 2,
+    "connections": 12,
+    "shards": 8,
+    "request_timeout_ms": 10000,
+    "groups": [
+      {
+        "workload": "transfers",
+        "strategies": [
+          "rowlock",
+          "serializable",
+          "groupcommit",
+          "splitting",
+          "broken"
+        ],
+        "theta": [
+          0,
+          0.9,
+          1.1
+        ],
+        "workers": [
+          1,
+          8
+        ]
+      },
+      {
+        "workload": "payouts",
+        "strategies": [
+          "rowlock",
+          "serializable",
+          "groupcommit",
+          "splitting",
+          "broken"
+        ],
+        "theta": [
+          1.1
+        ],
+        "workers": [
+          1,
+          8
+        ]
+      },
+      {
+        "workload": "mixed",
+        "strategies": [
+          "rowlock",
+          "serializable",
+          "groupcommit",
+          "splitting"
+        ],
+        "theta": [
+          1.1
+        ],
+        "workers": [
+          1,
+          8
+        ]
+      }
+    ]
+  },
+  "environment": {
+    "os": "windows",
+    "arch": "amd64",
+    "go_version": "go1.27.4",
+    "logical_cpus": 8,
+    "gomaxprocs": 8,
+    "database_version": "17.12",
+    "fsync": "on",
+    "synchronous_commit": "on",
+    "full_page_writes": "on"
+  },
+  "started_at": "2026-11-30T10:41:34.3751762Z",
+  "finished_at": "2026-11-30T10:58:21.0832392Z",
+  "complete": true,
+  "cases": [
+    {
+      "case_id": "transfers-rowlock-t0-w1-r1",
+      "strategy": "rowlock",
+      "workload": "transfers",
+      "theta": 0,
+      "workers": 1,
+      "repeat": 1,
+      "elapsed_ns": 292977200,
+      "requests": 50,
+      "successes": 50,
+      "requests_per_second": 170.6617443268623,
+      "successes_per_second": 170.6617443268623,
+      "latency_ns": {
+        "p50": 5311600,
+        "p95": 9488800,
+        "p99": 10332900,
+        "max": 10332900
+      },
+      "outcomes": {
+        "ok": 50
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "transactions": 50,
+        "transaction_ns": 284750100,
+        "lock_ns": 14711900,
+        "deadlocks": 0,
+        "pool_acquisitions": 50,
+        "pool_acquisition_ns": 0,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 704512,
+        "relation_bytes_after": 892928
+      },
+      "process": {
+        "go_heap_bytes_before": 808344,
+        "go_heap_bytes_after": 1980648,
+        "go_allocated_bytes": 1172304,
+        "go_gc_cycles": 0,
+        "go_gc_pause_ns": 0
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 63,
+        "actual_transactions": 63
+      }
+    },
+    {
+      "case_id": "transfers-rowlock-t0-w1-r2",
+      "strategy": "rowlock",
+      "workload": "transfers",
+      "theta": 0,
+      "workers": 1,
+      "repeat": 2,
+      "elapsed_ns": 340958600,
+      "requests": 50,
+      "successes": 50,
+      "requests_per_second": 146.64536984842147,
+      "successes_per_second": 146.64536984842147,
+      "latency_ns": {
+        "p50": 6493900,
+        "p95": 8912500,
+        "p99": 11699200,
+        "max": 11699200
+      },
+      "outcomes": {
+        "ok": 50
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "transactions": 50,
+        "transaction_ns": 333028900,
+        "lock_ns": 28019100,
+        "deadlocks": 0,
+        "pool_acquisitions": 50,
+        "pool_acquisition_ns": 0,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 704512,
+        "relation_bytes_after": 892928
+      },
+      "process": {
+        "go_heap_bytes_before": 806240,
+        "go_heap_bytes_after": 1977984,
+        "go_allocated_bytes": 1171744,
+        "go_gc_cycles": 0,
+        "go_gc_pause_ns": 0
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 63,
+        "actual_transactions": 63
+      }
+    },
+    {
+      "case_id": "transfers-serializable-t0-w1-r1",
+      "strategy": "serializable",
+      "workload": "transfers",
+      "theta": 0,
+      "workers": 1,
+      "repeat": 1,
+      "elapsed_ns": 380605000,
+      "requests": 50,
+      "successes": 50,
+      "requests_per_second": 131.3697928298367,
+      "successes_per_second": 131.3697928298367,
+      "latency_ns": {
+        "p50": 6022900,
+        "p95": 10548200,
+        "p99": 55061200,
+        "max": 55061200
+      },
+      "outcomes": {
+        "ok": 50
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "transactions": 50,
+        "transaction_ns": 367127600,
+        "lock_ns": 0,
+        "serialization_retries": 0,
+        "deadlocks": 0,
+        "deadlock_retries": 0,
+        "retry_exhausted": 0,
+        "pool_acquisitions": 50,
+        "pool_acquisition_ns": 0,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 704512,
+        "relation_bytes_after": 892928
+      },
+      "process": {
+        "go_heap_bytes_before": 814288,
+        "go_heap_bytes_after": 1978592,
+        "go_allocated_bytes": 1164304,
+        "go_gc_cycles": 0,
+        "go_gc_pause_ns": 0
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 63,
+        "actual_transactions": 63
+      }
+    },
+    {
+      "case_id": "transfers-serializable-t0-w1-r2",
+      "strategy": "serializable",
+      "workload": "transfers",
+      "theta": 0,
+      "workers": 1,
+      "repeat": 2,
+      "elapsed_ns": 968142200,
+      "requests": 50,
+      "successes": 50,
+      "requests_per_second": 51.64530582387587,
+      "successes_per_second": 51.64530582387587,
+      "latency_ns": {
+        "p50": 12614100,
+        "p95": 43432800,
+        "p99": 99110200,
+        "max": 99110200
+      },
+      "outcomes": {
+        "ok": 50
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "transactions": 50,
+        "transaction_ns": 951062100,
+        "lock_ns": 0,
+        "serialization_retries": 0,
+        "deadlocks": 0,
+        "deadlock_retries": 0,
+        "retry_exhausted": 0,
+        "pool_acquisitions": 50,
+        "pool_acquisition_ns": 0,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 704512,
+        "relation_bytes_after": 892928
+      },
+      "process": {
+        "go_heap_bytes_before": 822648,
+        "go_heap_bytes_after": 1982520,
+        "go_allocated_bytes": 1159872,
+        "go_gc_cycles": 0,
+        "go_gc_pause_ns": 0
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 63,
+        "actual_transactions": 63
+      }
+    },
+    {
+      "case_id": "transfers-groupcommit-t0-w1-r1",
+      "strategy": "groupcommit",
+      "workload": "transfers",
+      "theta": 0,
+      "workers": 1,
+      "repeat": 1,
+      "elapsed_ns": 577951900,
+      "requests": 50,
+      "successes": 50,
+      "requests_per_second": 86.51238969886595,
+      "successes_per_second": 86.51238969886595,
+      "latency_ns": {
+        "p50": 10896100,
+        "p95": 16022100,
+        "p99": 23637500,
+        "max": 23637500
+      },
+      "outcomes": {
+        "ok": 50
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "transactions": 50,
+        "transaction_ns": 441124800,
+        "lock_ns": 25700900,
+        "deadlocks": 0,
+        "group_batches": 50,
+        "group_requests": 50,
+        "group_queue_ns": 178906200,
+        "group_commit_ns": 39015900,
+        "pool_acquisitions": 50,
+        "pool_acquisition_ns": 0,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 720896,
+        "relation_bytes_after": 909312
+      },
+      "process": {
+        "go_heap_bytes_before": 863680,
+        "go_heap_bytes_after": 2322168,
+        "go_allocated_bytes": 1458488,
+        "go_gc_cycles": 0,
+        "go_gc_pause_ns": 0
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 63,
+        "actual_transactions": 63
+      }
+    },
+    {
+      "case_id": "transfers-groupcommit-t0-w1-r2",
+      "strategy": "groupcommit",
+      "workload": "transfers",
+      "theta": 0,
+      "workers": 1,
+      "repeat": 2,
+      "elapsed_ns": 641036200,
+      "requests": 50,
+      "successes": 50,
+      "requests_per_second": 77.99871520516315,
+      "successes_per_second": 77.99871520516315,
+      "latency_ns": {
+        "p50": 12199900,
+        "p95": 18861300,
+        "p99": 22584200,
+        "max": 22584200
+      },
+      "outcomes": {
+        "ok": 50
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "transactions": 50,
+        "transaction_ns": 506617900,
+        "lock_ns": 29211300,
+        "deadlocks": 0,
+        "group_batches": 50,
+        "group_requests": 50,
+        "group_queue_ns": 192515300,
+        "group_commit_ns": 47212500,
+        "pool_acquisitions": 50,
+        "pool_acquisition_ns": 0,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 720896,
+        "relation_bytes_after": 909312
+      },
+      "process": {
+        "go_heap_bytes_before": 867088,
+        "go_heap_bytes_after": 2328088,
+        "go_allocated_bytes": 1461000,
+        "go_gc_cycles": 0,
+        "go_gc_pause_ns": 0
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 63,
+        "actual_transactions": 63
+      }
+    },
+    {
+      "case_id": "transfers-splitting-t0-w1-r1",
+      "strategy": "splitting",
+      "workload": "transfers",
+      "theta": 0,
+      "workers": 1,
+      "repeat": 1,
+      "elapsed_ns": 437132200,
+      "requests": 50,
+      "successes": 50,
+      "requests_per_second": 114.38187349273285,
+      "successes_per_second": 114.38187349273285,
+      "latency_ns": {
+        "p50": 8619700,
+        "p95": 11106300,
+        "p99": 13741500,
+        "max": 13741500
+      },
+      "outcomes": {
+        "ok": 50
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "transactions": 50,
+        "transaction_ns": 423969800,
+        "lock_ns": 31911300,
+        "deadlocks": 0,
+        "pool_acquisitions": 50,
+        "pool_acquisition_ns": 0,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 704512,
+        "relation_bytes_after": 892928
+      },
+      "process": {
+        "go_heap_bytes_before": 832976,
+        "go_heap_bytes_after": 2111584,
+        "go_allocated_bytes": 1278608,
+        "go_gc_cycles": 0,
+        "go_gc_pause_ns": 0
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 63,
+        "actual_transactions": 63
+      }
+    },
+    {
+      "case_id": "transfers-splitting-t0-w1-r2",
+      "strategy": "splitting",
+      "workload": "transfers",
+      "theta": 0,
+      "workers": 1,
+      "repeat": 2,
+      "elapsed_ns": 461135600,
+      "requests": 50,
+      "successes": 50,
+      "requests_per_second": 108.4279764997541,
+      "successes_per_second": 108.4279764997541,
+      "latency_ns": {
+        "p50": 6547000,
+        "p95": 22490200,
+        "p99": 31450700,
+        "max": 31450700
+      },
+      "outcomes": {
+        "ok": 50
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "transactions": 50,
+        "transaction_ns": 452379700,
+        "lock_ns": 27997800,
+        "deadlocks": 0,
+        "pool_acquisitions": 50,
+        "pool_acquisition_ns": 0,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 704512,
+        "relation_bytes_after": 892928
+      },
+      "process": {
+        "go_heap_bytes_before": 836936,
+        "go_heap_bytes_after": 2114856,
+        "go_allocated_bytes": 1277920,
+        "go_gc_cycles": 0,
+        "go_gc_pause_ns": 0
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 63,
+        "actual_transactions": 63
+      }
+    },
+    {
+      "case_id": "transfers-broken-t0-w1-r1",
+      "strategy": "broken",
+      "workload": "transfers",
+      "theta": 0,
+      "workers": 1,
+      "repeat": 1,
+      "elapsed_ns": 215356300,
+      "requests": 50,
+      "successes": 50,
+      "requests_per_second": 232.17337965037476,
+      "successes_per_second": 232.17337965037476,
+      "latency_ns": {
+        "p50": 2790800,
+        "p95": 6899000,
+        "p99": 57800300,
+        "max": 57800300
+      },
+      "outcomes": {
+        "ok": 50
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "pool_acquisitions": 50,
+        "pool_acquisition_ns": 0,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 81920,
+        "relation_bytes_after": 81920
+      },
+      "process": {
+        "go_heap_bytes_before": 897424,
+        "go_heap_bytes_after": 1142192,
+        "go_allocated_bytes": 244768,
+        "go_gc_cycles": 0,
+        "go_gc_pause_ns": 0
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 62,
+        "actual_transactions": 62
+      }
+    },
+    {
+      "case_id": "transfers-broken-t0-w1-r2",
+      "strategy": "broken",
+      "workload": "transfers",
+      "theta": 0,
+      "workers": 1,
+      "repeat": 2,
+      "elapsed_ns": 270036800,
+      "requests": 50,
+      "successes": 50,
+      "requests_per_second": 185.15994856997267,
+      "successes_per_second": 185.15994856997267,
+      "latency_ns": {
+        "p50": 2227700,
+        "p95": 35610700,
+        "p99": 47674400,
+        "max": 47674400
+      },
+      "outcomes": {
+        "ok": 50
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "pool_acquisitions": 50,
+        "pool_acquisition_ns": 0,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 81920,
+        "relation_bytes_after": 81920
+      },
+      "process": {
+        "go_heap_bytes_before": 886920,
+        "go_heap_bytes_after": 1131640,
+        "go_allocated_bytes": 244720,
+        "go_gc_cycles": 0,
+        "go_gc_pause_ns": 0
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 62,
+        "actual_transactions": 62
+      }
+    },
+    {
+      "case_id": "transfers-rowlock-t0-w8-r1",
+      "strategy": "rowlock",
+      "workload": "transfers",
+      "theta": 0,
+      "workers": 8,
+      "repeat": 1,
+      "elapsed_ns": 256756600,
+      "requests": 50,
+      "successes": 50,
+      "requests_per_second": 194.7369609973025,
+      "successes_per_second": 194.7369609973025,
+      "latency_ns": {
+        "p50": 28687000,
+        "p95": 70869800,
+        "p99": 113872700,
+        "max": 113872700
+      },
+      "outcomes": {
+        "ok": 50
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "transactions": 50,
+        "transaction_ns": 1650178400,
+        "lock_ns": 725778400,
+        "deadlocks": 0,
+        "pool_acquisitions": 50,
+        "pool_acquisition_ns": 609500,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 704512,
+        "relation_bytes_after": 1171456
+      },
+      "process": {
+        "go_heap_bytes_before": 1490480,
+        "go_heap_bytes_after": 1547968,
+        "go_allocated_bytes": 1194960,
+        "go_gc_cycles": 1,
+        "go_gc_pause_ns": 0
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 63,
+        "actual_transactions": 63
+      }
+    },
+    {
+      "case_id": "transfers-rowlock-t0-w8-r2",
+      "strategy": "rowlock",
+      "workload": "transfers",
+      "theta": 0,
+      "workers": 8,
+      "repeat": 2,
+      "elapsed_ns": 225676700,
+      "requests": 50,
+      "successes": 50,
+      "requests_per_second": 221.55588060264972,
+      "successes_per_second": 221.55588060264972,
+      "latency_ns": {
+        "p50": 27062200,
+        "p95": 68511000,
+        "p99": 98328700,
+        "max": 98328700
+      },
+      "outcomes": {
+        "ok": 50
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "transactions": 50,
+        "transaction_ns": 1542840100,
+        "lock_ns": 644741300,
+        "deadlocks": 0,
+        "pool_acquisitions": 50,
+        "pool_acquisition_ns": 0,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 704512,
+        "relation_bytes_after": 1212416
+      },
+      "process": {
+        "go_heap_bytes_before": 1505968,
+        "go_heap_bytes_after": 1670040,
+        "go_allocated_bytes": 1199040,
+        "go_gc_cycles": 1,
+        "go_gc_pause_ns": 636700
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 63,
+        "actual_transactions": 63
+      }
+    },
+    {
+      "case_id": "transfers-serializable-t0-w8-r1",
+      "strategy": "serializable",
+      "workload": "transfers",
+      "theta": 0,
+      "workers": 8,
+      "repeat": 1,
+      "elapsed_ns": 324018700,
+      "requests": 50,
+      "successes": 50,
+      "requests_per_second": 154.31208137061225,
+      "successes_per_second": 154.31208137061225,
+      "latency_ns": {
+        "p50": 29520500,
+        "p95": 92336700,
+        "p99": 107055400,
+        "max": 107055400
+      },
+      "outcomes": {
+        "ok": 50
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "transactions": 110,
+        "transaction_ns": 1545588100,
+        "lock_ns": 0,
+        "serialization_retries": 60,
+        "deadlocks": 0,
+        "deadlock_retries": 0,
+        "retry_exhausted": 0,
+        "pool_acquisitions": 110,
+        "pool_acquisition_ns": 0,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 704512,
+        "relation_bytes_after": 1286144
+      },
+      "process": {
+        "go_heap_bytes_before": 1510040,
+        "go_heap_bytes_after": 2500072,
+        "go_allocated_bytes": 1981784,
+        "go_gc_cycles": 1,
+        "go_gc_pause_ns": 0
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 63,
+        "actual_transactions": 63
+      }
+    },
+    {
+      "case_id": "transfers-serializable-t0-w8-r2",
+      "strategy": "serializable",
+      "workload": "transfers",
+      "theta": 0,
+      "workers": 8,
+      "repeat": 2,
+      "elapsed_ns": 277926600,
+      "requests": 50,
+      "successes": 49,
+      "requests_per_second": 179.90361483931366,
+      "successes_per_second": 176.3055425425274,
+      "latency_ns": {
+        "p50": 21275200,
+        "p95": 98070900,
+        "p99": 125602500,
+        "max": 125602500
+      },
+      "outcomes": {
+        "busy": 1,
+        "ok": 49
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "transactions": 106,
+        "transaction_ns": 1620339100,
+        "lock_ns": 0,
+        "serialization_retries": 56,
+        "deadlocks": 0,
+        "deadlock_retries": 0,
+        "retry_exhausted": 1,
+        "pool_acquisitions": 106,
+        "pool_acquisition_ns": 0,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 704512,
+        "relation_bytes_after": 1220608
+      },
+      "process": {
+        "go_heap_bytes_before": 1518904,
+        "go_heap_bytes_after": 2463320,
+        "go_allocated_bytes": 1903896,
+        "go_gc_cycles": 1,
+        "go_gc_pause_ns": 538200
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 62,
+        "actual_transactions": 62
+      }
+    },
+    {
+      "case_id": "transfers-groupcommit-t0-w8-r1",
+      "strategy": "groupcommit",
+      "workload": "transfers",
+      "theta": 0,
+      "workers": 8,
+      "repeat": 1,
+      "elapsed_ns": 1315461800,
+      "requests": 50,
+      "successes": 50,
+      "requests_per_second": 38.009465573230635,
+      "successes_per_second": 38.009465573230635,
+      "latency_ns": {
+        "p50": 37697100,
+        "p95": 1099555900,
+        "p99": 1117983700,
+        "max": 1117983700
+      },
+      "outcomes": {
+        "ok": 50
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "transactions": 30,
+        "transaction_ns": 3886937200,
+        "lock_ns": 31618400,
+        "deadlocks": 0,
+        "group_batches": 30,
+        "group_requests": 50,
+        "group_queue_ns": 3448466100,
+        "group_commit_ns": 33055300,
+        "pool_acquisitions": 30,
+        "pool_acquisition_ns": 0,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 729088,
+        "relation_bytes_after": 991232
+      },
+      "process": {
+        "go_heap_bytes_before": 1200256,
+        "go_heap_bytes_after": 2585584,
+        "go_allocated_bytes": 1385328,
+        "go_gc_cycles": 0,
+        "go_gc_pause_ns": 0
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 63,
+        "actual_transactions": 63
+      }
+    },
+    {
+      "case_id": "transfers-groupcommit-t0-w8-r2",
+      "strategy": "groupcommit",
+      "workload": "transfers",
+      "theta": 0,
+      "workers": 8,
+      "repeat": 2,
+      "elapsed_ns": 538778100,
+      "requests": 50,
+      "successes": 50,
+      "requests_per_second": 92.80258421788116,
+      "successes_per_second": 92.80258421788116,
+      "latency_ns": {
+        "p50": 76636100,
+        "p95": 124963800,
+        "p99": 169816800,
+        "max": 169816800
+      },
+      "outcomes": {
+        "ok": 50
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "transactions": 29,
+        "transaction_ns": 1574493800,
+        "lock_ns": 70189000,
+        "deadlocks": 0,
+        "group_batches": 29,
+        "group_requests": 50,
+        "group_queue_ns": 2449323800,
+        "group_commit_ns": 69564800,
+        "pool_acquisitions": 29,
+        "pool_acquisition_ns": 0,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 720896,
+        "relation_bytes_after": 999424
+      },
+      "process": {
+        "go_heap_bytes_before": 1216872,
+        "go_heap_bytes_after": 1301480,
+        "go_allocated_bytes": 1405728,
+        "go_gc_cycles": 1,
+        "go_gc_pause_ns": 0
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 63,
+        "actual_transactions": 63
+      }
+    },
+    {
+      "case_id": "transfers-splitting-t0-w8-r1",
+      "strategy": "splitting",
+      "workload": "transfers",
+      "theta": 0,
+      "workers": 8,
+      "repeat": 1,
+      "elapsed_ns": 239699600,
+      "requests": 50,
+      "successes": 50,
+      "requests_per_second": 208.59442402073262,
+      "successes_per_second": 208.59442402073262,
+      "latency_ns": {
+        "p50": 25515900,
+        "p95": 62693200,
+        "p99": 79709700,
+        "max": 79709700
+      },
+      "outcomes": {
+        "ok": 50
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "transactions": 50,
+        "transaction_ns": 1503715600,
+        "lock_ns": 371034500,
+        "deadlocks": 0,
+        "pool_acquisitions": 50,
+        "pool_acquisition_ns": 593000,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 704512,
+        "relation_bytes_after": 1302528
+      },
+      "process": {
+        "go_heap_bytes_before": 1534144,
+        "go_heap_bytes_after": 2834152,
+        "go_allocated_bytes": 1300008,
+        "go_gc_cycles": 0,
+        "go_gc_pause_ns": 0
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 63,
+        "actual_transactions": 63
+      }
+    },
+    {
+      "case_id": "transfers-splitting-t0-w8-r2",
+      "strategy": "splitting",
+      "workload": "transfers",
+      "theta": 0,
+      "workers": 8,
+      "repeat": 2,
+      "elapsed_ns": 140663300,
+      "requests": 50,
+      "successes": 50,
+      "requests_per_second": 355.4587443917497,
+      "successes_per_second": 355.4587443917497,
+      "latency_ns": {
+        "p50": 17929800,
+        "p95": 35914900,
+        "p99": 50919500,
+        "max": 50919500
+      },
+      "outcomes": {
+        "ok": 50
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "transactions": 50,
+        "transaction_ns": 973366800,
+        "lock_ns": 202128800,
+        "deadlocks": 0,
+        "pool_acquisitions": 50,
+        "pool_acquisition_ns": 0,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 704512,
+        "relation_bytes_after": 1179648
+      },
+      "process": {
+        "go_heap_bytes_before": 1545296,
+        "go_heap_bytes_after": 2842840,
+        "go_allocated_bytes": 1297544,
+        "go_gc_cycles": 0,
+        "go_gc_pause_ns": 0
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 63,
+        "actual_transactions": 63
+      }
+    },
+    {
+      "case_id": "transfers-broken-t0-w8-r1",
+      "strategy": "broken",
+      "workload": "transfers",
+      "theta": 0,
+      "workers": 8,
+      "repeat": 1,
+      "elapsed_ns": 2068135100,
+      "requests": 50,
+      "successes": 50,
+      "requests_per_second": 24.176370296118467,
+      "successes_per_second": 24.176370296118467,
+      "latency_ns": {
+        "p50": 19395300,
+        "p95": 73156900,
+        "p99": 2047196900,
+        "max": 2047196900
+      },
+      "outcomes": {
+        "ok": 50
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "pool_acquisitions": 50,
+        "pool_acquisition_ns": 3498696300,
+        "pool_empty_acquisitions": 2,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 81920,
+        "relation_bytes_after": 81920
+      },
+      "process": {
+        "go_heap_bytes_before": 1304888,
+        "go_heap_bytes_after": 1749536,
+        "go_allocated_bytes": 444648,
+        "go_gc_cycles": 0,
+        "go_gc_pause_ns": 0
+      },
+      "correctness": {
+        "ok": false,
+        "reconciliation_findings": 12,
+        "reference_mismatches": 12,
+        "expected_transactions": 60,
+        "actual_transactions": 60,
+        "issues": [
+          "reconciliation: merchant.0 expected 6696 posted, observed 6565",
+          "reconciliation: merchant.1 expected 6649 posted, observed 6555",
+          "reconciliation: merchant.2 expected 7096 posted, observed 7000",
+          "reconciliation: merchant.4 expected 6678 posted, observed 6612",
+          "reconciliation: merchant.5 expected 6812 posted, observed 6788",
+          "reconciliation: merchant.6 expected 6654 posted, observed 6585",
+          "reconciliation: wallet.1 expected 6160 posted, observed 6180",
+          "reconciliation: wallet.11 expected 6186 posted, observed 6193",
+          "reconciliation: wallet.4 expected 6062 posted, observed 6137",
+          "reconciliation: wallet.5 expected 6184 posted, observed 6227",
+          "reconciliation: wallet.6 expected 6118 posted, observed 6187",
+          "reconciliation: wallet.9 expected 6180 posted, observed 6244",
+          "merchant.0 reference posted/reserved 6696/0, observed 6565/0",
+          "merchant.1 reference posted/reserved 6649/0, observed 6555/0",
+          "merchant.2 reference posted/reserved 7096/0, observed 7000/0",
+          "merchant.4 reference posted/reserved 6678/0, observed 6612/0",
+          "merchant.5 reference posted/reserved 6812/0, observed 6788/0",
+          "merchant.6 reference posted/reserved 6654/0, observed 6585/0",
+          "wallet.1 reference posted/reserved 6160/0, observed 6180/0",
+          "wallet.11 reference posted/reserved 6186/0, observed 6193/0"
+        ]
+      }
+    },
+    {
+      "case_id": "transfers-broken-t0-w8-r2",
+      "strategy": "broken",
+      "workload": "transfers",
+      "theta": 0,
+      "workers": 8,
+      "repeat": 2,
+      "elapsed_ns": 19523300,
+      "requests": 50,
+      "successes": 50,
+      "requests_per_second": 2561.0424467175117,
+      "successes_per_second": 2561.0424467175117,
+      "latency_ns": {
+        "p50": 2551200,
+        "p95": 4528400,
+        "p99": 5305400,
+        "max": 5305400
+      },
+      "outcomes": {
+        "ok": 50
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "pool_acquisitions": 50,
+        "pool_acquisition_ns": 0,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 81920,
+        "relation_bytes_after": 81920
+      },
+      "process": {
+        "go_heap_bytes_before": 1481984,
+        "go_heap_bytes_after": 1732984,
+        "go_allocated_bytes": 251000,
+        "go_gc_cycles": 0,
+        "go_gc_pause_ns": 0
+      },
+      "correctness": {
+        "ok": false,
+        "reconciliation_findings": 11,
+        "reference_mismatches": 11,
+        "expected_transactions": 62,
+        "actual_transactions": 62,
+        "issues": [
+          "reconciliation: merchant.0 expected 6696 posted, observed 6558",
+          "reconciliation: merchant.1 expected 6649 posted, observed 6600",
+          "reconciliation: merchant.2 expected 7096 posted, observed 6860",
+          "reconciliation: merchant.4 expected 6678 posted, observed 6655",
+          "reconciliation: merchant.5 expected 6812 posted, observed 6722",
+          "reconciliation: merchant.7 expected 6551 posted, observed 6536",
+          "reconciliation: wallet.1 expected 6160 posted, observed 6211",
+          "reconciliation: wallet.2 expected 5969 posted, observed 5999",
+          "reconciliation: wallet.3 expected 6003 posted, observed 6102",
+          "reconciliation: wallet.4 expected 6062 posted, observed 6137",
+          "reconciliation: wallet.7 expected 6118 posted, observed 6167",
+          "merchant.0 reference posted/reserved 6696/0, observed 6558/0",
+          "merchant.1 reference posted/reserved 6649/0, observed 6600/0",
+          "merchant.2 reference posted/reserved 7096/0, observed 6860/0",
+          "merchant.4 reference posted/reserved 6678/0, observed 6655/0",
+          "merchant.5 reference posted/reserved 6812/0, observed 6722/0",
+          "merchant.7 reference posted/reserved 6551/0, observed 6536/0",
+          "wallet.1 reference posted/reserved 6160/0, observed 6211/0",
+          "wallet.2 reference posted/reserved 5969/0, observed 5999/0",
+          "wallet.3 reference posted/reserved 6003/0, observed 6102/0"
+        ]
+      }
+    },
+    {
+      "case_id": "transfers-rowlock-t0.9-w1-r1",
+      "strategy": "rowlock",
+      "workload": "transfers",
+      "theta": 0.9,
+      "workers": 1,
+      "repeat": 1,
+      "elapsed_ns": 213080600,
+      "requests": 50,
+      "successes": 50,
+      "requests_per_second": 234.65299046464108,
+      "successes_per_second": 234.65299046464108,
+      "latency_ns": {
+        "p50": 4022500,
+        "p95": 5986000,
+        "p99": 6319100,
+        "max": 6319100
+      },
+      "outcomes": {
+        "ok": 50
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "transactions": 50,
+        "transaction_ns": 208024200,
+        "lock_ns": 12727900,
+        "deadlocks": 0,
+        "pool_acquisitions": 50,
+        "pool_acquisition_ns": 0,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 704512,
+        "relation_bytes_after": 892928
+      },
+      "process": {
+        "go_heap_bytes_before": 925528,
+        "go_heap_bytes_after": 2098808,
+        "go_allocated_bytes": 1173280,
+        "go_gc_cycles": 0,
+        "go_gc_pause_ns": 0
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 63,
+        "actual_transactions": 63
+      }
+    },
+    {
+      "case_id": "transfers-rowlock-t0.9-w1-r2",
+      "strategy": "rowlock",
+      "workload": "transfers",
+      "theta": 0.9,
+      "workers": 1,
+      "repeat": 2,
+      "elapsed_ns": 221593500,
+      "requests": 50,
+      "successes": 50,
+      "requests_per_second": 225.63838740757288,
+      "successes_per_second": 225.63838740757288,
+      "latency_ns": {
+        "p50": 4277600,
+        "p95": 6119900,
+        "p99": 7610600,
+        "max": 7610600
+      },
+      "outcomes": {
+        "ok": 50
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "transactions": 50,
+        "transaction_ns": 216524400,
+        "lock_ns": 9862700,
+        "deadlocks": 0,
+        "pool_acquisitions": 50,
+        "pool_acquisition_ns": 0,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 704512,
+        "relation_bytes_after": 892928
+      },
+      "process": {
+        "go_heap_bytes_before": 925768,
+        "go_heap_bytes_after": 2097512,
+        "go_allocated_bytes": 1171744,
+        "go_gc_cycles": 0,
+        "go_gc_pause_ns": 0
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 63,
+        "actual_transactions": 63
+      }
+    },
+    {
+      "case_id": "transfers-serializable-t0.9-w1-r1",
+      "strategy": "serializable",
+      "workload": "transfers",
+      "theta": 0.9,
+      "workers": 1,
+      "repeat": 1,
+      "elapsed_ns": 385251200,
+      "requests": 50,
+      "successes": 50,
+      "requests_per_second": 129.78544907841948,
+      "successes_per_second": 129.78544907841948,
+      "latency_ns": {
+        "p50": 5315500,
+        "p95": 22321700,
+        "p99": 25217300,
+        "max": 25217300
+      },
+      "outcomes": {
+        "ok": 50
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "transactions": 50,
+        "transaction_ns": 379418900,
+        "lock_ns": 0,
+        "serialization_retries": 0,
+        "deadlocks": 0,
+        "deadlock_retries": 0,
+        "retry_exhausted": 0,
+        "pool_acquisitions": 50,
+        "pool_acquisition_ns": 0,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 704512,
+        "relation_bytes_after": 892928
+      },
+      "process": {
+        "go_heap_bytes_before": 930048,
+        "go_heap_bytes_after": 2089824,
+        "go_allocated_bytes": 1159776,
+        "go_gc_cycles": 0,
+        "go_gc_pause_ns": 0
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 63,
+        "actual_transactions": 63
+      }
+    },
+    {
+      "case_id": "transfers-serializable-t0.9-w1-r2",
+      "strategy": "serializable",
+      "workload": "transfers",
+      "theta": 0.9,
+      "workers": 1,
+      "repeat": 2,
+      "elapsed_ns": 194890800,
+      "requests": 50,
+      "successes": 50,
+      "requests_per_second": 256.55392660915754,
+      "successes_per_second": 256.55392660915754,
+      "latency_ns": {
+        "p50": 3707000,
+        "p95": 4940000,
+        "p99": 5775900,
+        "max": 5775900
+      },
+      "outcomes": {
+        "ok": 50
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "transactions": 50,
+        "transaction_ns": 188146000,
+        "lock_ns": 0,
+        "serialization_retries": 0,
+        "deadlocks": 0,
+        "deadlock_retries": 0,
+        "retry_exhausted": 0,
+        "pool_acquisitions": 50,
+        "pool_acquisition_ns": 0,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 704512,
+        "relation_bytes_after": 892928
+      },
+      "process": {
+        "go_heap_bytes_before": 929728,
+        "go_heap_bytes_after": 2089760,
+        "go_allocated_bytes": 1160032,
+        "go_gc_cycles": 0,
+        "go_gc_pause_ns": 0
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 63,
+        "actual_transactions": 63
+      }
+    },
+    {
+      "case_id": "transfers-groupcommit-t0.9-w1-r1",
+      "strategy": "groupcommit",
+      "workload": "transfers",
+      "theta": 0.9,
+      "workers": 1,
+      "repeat": 1,
+      "elapsed_ns": 369524000,
+      "requests": 50,
+      "successes": 50,
+      "requests_per_second": 135.3092086035007,
+      "successes_per_second": 135.3092086035007,
+      "latency_ns": {
+        "p50": 7257100,
+        "p95": 9153700,
+        "p99": 11033000,
+        "max": 11033000
+      },
+      "outcomes": {
+        "ok": 50
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "transactions": 50,
+        "transaction_ns": 245115500,
+        "lock_ns": 15580700,
+        "deadlocks": 0,
+        "group_batches": 50,
+        "group_requests": 50,
+        "group_queue_ns": 149454200,
+        "group_commit_ns": 28387900,
+        "pool_acquisitions": 50,
+        "pool_acquisition_ns": 0,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 720896,
+        "relation_bytes_after": 909312
+      },
+      "process": {
+        "go_heap_bytes_before": 968008,
+        "go_heap_bytes_after": 2429312,
+        "go_allocated_bytes": 1461304,
+        "go_gc_cycles": 0,
+        "go_gc_pause_ns": 0
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 63,
+        "actual_transactions": 63
+      }
+    },
+    {
+      "case_id": "transfers-groupcommit-t0.9-w1-r2",
+      "strategy": "groupcommit",
+      "workload": "transfers",
+      "theta": 0.9,
+      "workers": 1,
+      "repeat": 2,
+      "elapsed_ns": 453856200,
+      "requests": 50,
+      "successes": 50,
+      "requests_per_second": 110.16705291235418,
+      "successes_per_second": 110.16705291235418,
+      "latency_ns": {
+        "p50": 7922900,
+        "p95": 11797000,
+        "p99": 44257700,
+        "max": 44257700
+      },
+      "outcomes": {
+        "ok": 50
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "transactions": 50,
+        "transaction_ns": 319227500,
+        "lock_ns": 15458700,
+        "deadlocks": 0,
+        "group_batches": 50,
+        "group_requests": 50,
+        "group_queue_ns": 202292300,
+        "group_commit_ns": 29731400,
+        "pool_acquisitions": 50,
+        "pool_acquisition_ns": 0,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 720896,
+        "relation_bytes_after": 909312
+      },
+      "process": {
+        "go_heap_bytes_before": 966048,
+        "go_heap_bytes_after": 2435176,
+        "go_allocated_bytes": 1469128,
+        "go_gc_cycles": 0,
+        "go_gc_pause_ns": 0
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 63,
+        "actual_transactions": 63
+      }
+    },
+    {
+      "case_id": "transfers-splitting-t0.9-w1-r1",
+      "strategy": "splitting",
+      "workload": "transfers",
+      "theta": 0.9,
+      "workers": 1,
+      "repeat": 1,
+      "elapsed_ns": 318925400,
+      "requests": 50,
+      "successes": 50,
+      "requests_per_second": 156.77647500010974,
+      "successes_per_second": 156.77647500010974,
+      "latency_ns": {
+        "p50": 4710400,
+        "p95": 13638800,
+        "p99": 13992600,
+        "max": 13992600
+      },
+      "outcomes": {
+        "ok": 50
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "transactions": 50,
+        "transaction_ns": 314278500,
+        "lock_ns": 23066200,
+        "deadlocks": 0,
+        "pool_acquisitions": 50,
+        "pool_acquisition_ns": 0,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 704512,
+        "relation_bytes_after": 892928
+      },
+      "process": {
+        "go_heap_bytes_before": 946128,
+        "go_heap_bytes_after": 2226880,
+        "go_allocated_bytes": 1280752,
+        "go_gc_cycles": 0,
+        "go_gc_pause_ns": 0
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 63,
+        "actual_transactions": 63
+      }
+    },
+    {
+      "case_id": "transfers-splitting-t0.9-w1-r2",
+      "strategy": "splitting",
+      "workload": "transfers",
+      "theta": 0.9,
+      "workers": 1,
+      "repeat": 2,
+      "elapsed_ns": 944900500,
+      "requests": 50,
+      "successes": 50,
+      "requests_per_second": 52.91562444934678,
+      "successes_per_second": 52.91562444934678,
+      "latency_ns": {
+        "p50": 11628300,
+        "p95": 61372800,
+        "p99": 113240200,
+        "max": 113240200
+      },
+      "outcomes": {
+        "ok": 50
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "transactions": 50,
+        "transaction_ns": 937170700,
+        "lock_ns": 96105100,
+        "deadlocks": 0,
+        "pool_acquisitions": 50,
+        "pool_acquisition_ns": 0,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 704512,
+        "relation_bytes_after": 892928
+      },
+      "process": {
+        "go_heap_bytes_before": 938920,
+        "go_heap_bytes_after": 2216728,
+        "go_allocated_bytes": 1277808,
+        "go_gc_cycles": 0,
+        "go_gc_pause_ns": 0
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 63,
+        "actual_transactions": 63
+      }
+    },
+    {
+      "case_id": "transfers-broken-t0.9-w1-r1",
+      "strategy": "broken",
+      "workload": "transfers",
+      "theta": 0.9,
+      "workers": 1,
+      "repeat": 1,
+      "elapsed_ns": 165503900,
+      "requests": 50,
+      "successes": 50,
+      "requests_per_second": 302.10768447148376,
+      "successes_per_second": 302.10768447148376,
+      "latency_ns": {
+        "p50": 1820800,
+        "p95": 7416800,
+        "p99": 40094900,
+        "max": 40094900
+      },
+      "outcomes": {
+        "ok": 50
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "pool_acquisitions": 50,
+        "pool_acquisition_ns": 0,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 81920,
+        "relation_bytes_after": 81920
+      },
+      "process": {
+        "go_heap_bytes_before": 997032,
+        "go_heap_bytes_after": 1241656,
+        "go_allocated_bytes": 244624,
+        "go_gc_cycles": 0,
+        "go_gc_pause_ns": 0
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 62,
+        "actual_transactions": 62
+      }
+    },
+    {
+      "case_id": "transfers-broken-t0.9-w1-r2",
+      "strategy": "broken",
+      "workload": "transfers",
+      "theta": 0.9,
+      "workers": 1,
+      "repeat": 2,
+      "elapsed_ns": 174908000,
+      "requests": 50,
+      "successes": 50,
+      "requests_per_second": 285.8645688018844,
+      "successes_per_second": 285.8645688018844,
+      "latency_ns": {
+        "p50": 2730300,
+        "p95": 9729400,
+        "p99": 11380700,
+        "max": 11380700
+      },
+      "outcomes": {
+        "ok": 50
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "pool_acquisitions": 50,
+        "pool_acquisition_ns": 306900,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 81920,
+        "relation_bytes_after": 81920
+      },
+      "process": {
+        "go_heap_bytes_before": 989432,
+        "go_heap_bytes_after": 1234008,
+        "go_allocated_bytes": 244576,
+        "go_gc_cycles": 0,
+        "go_gc_pause_ns": 0
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 62,
+        "actual_transactions": 62
+      }
+    },
+    {
+      "case_id": "transfers-rowlock-t0.9-w8-r1",
+      "strategy": "rowlock",
+      "workload": "transfers",
+      "theta": 0.9,
+      "workers": 8,
+      "repeat": 1,
+      "elapsed_ns": 499261000,
+      "requests": 50,
+      "successes": 50,
+      "requests_per_second": 100.14801877174463,
+      "successes_per_second": 100.14801877174463,
+      "latency_ns": {
+        "p50": 43453700,
+        "p95": 262853100,
+        "p99": 302425600,
+        "max": 302425600
+      },
+      "outcomes": {
+        "ok": 50
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "transactions": 50,
+        "transaction_ns": 3337821000,
+        "lock_ns": 1802571800,
+        "deadlocks": 0,
+        "pool_acquisitions": 50,
+        "pool_acquisition_ns": 0,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 704512,
+        "relation_bytes_after": 1146880
+      },
+      "process": {
+        "go_heap_bytes_before": 1575576,
+        "go_heap_bytes_after": 1691048,
+        "go_allocated_bytes": 1193952,
+        "go_gc_cycles": 1,
+        "go_gc_pause_ns": 0
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 63,
+        "actual_transactions": 63
+      }
+    },
+    {
+      "case_id": "transfers-rowlock-t0.9-w8-r2",
+      "strategy": "rowlock",
+      "workload": "transfers",
+      "theta": 0.9,
+      "workers": 8,
+      "repeat": 2,
+      "elapsed_ns": 224623200,
+      "requests": 50,
+      "successes": 50,
+      "requests_per_second": 222.59499463991253,
+      "successes_per_second": 222.59499463991253,
+      "latency_ns": {
+        "p50": 19312200,
+        "p95": 69592400,
+        "p99": 86468900,
+        "max": 86468900
+      },
+      "outcomes": {
+        "ok": 50
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "transactions": 50,
+        "transaction_ns": 1413545600,
+        "lock_ns": 764293300,
+        "deadlocks": 0,
+        "pool_acquisitions": 50,
+        "pool_acquisition_ns": 624600,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 704512,
+        "relation_bytes_after": 1163264
+      },
+      "process": {
+        "go_heap_bytes_before": 1583528,
+        "go_heap_bytes_after": 1636400,
+        "go_allocated_bytes": 1191616,
+        "go_gc_cycles": 1,
+        "go_gc_pause_ns": 0
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 63,
+        "actual_transactions": 63
+      }
+    },
+    {
+      "case_id": "transfers-serializable-t0.9-w8-r1",
+      "strategy": "serializable",
+      "workload": "transfers",
+      "theta": 0.9,
+      "workers": 8,
+      "repeat": 1,
+      "elapsed_ns": 1025964700,
+      "requests": 50,
+      "successes": 45,
+      "requests_per_second": 48.73462020671861,
+      "successes_per_second": 43.86115818604675,
+      "latency_ns": {
+        "p50": 90049200,
+        "p95": 364737800,
+        "p99": 413664000,
+        "max": 413664000
+      },
+      "outcomes": {
+        "busy": 5,
+        "ok": 45
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "transactions": 119,
+        "transaction_ns": 6148423100,
+        "lock_ns": 0,
+        "serialization_retries": 69,
+        "deadlocks": 0,
+        "deadlock_retries": 0,
+        "retry_exhausted": 5,
+        "pool_acquisitions": 119,
+        "pool_acquisition_ns": 0,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 704512,
+        "relation_bytes_after": 1228800
+      },
+      "process": {
+        "go_heap_bytes_before": 1584528,
+        "go_heap_bytes_after": 2648808,
+        "go_allocated_bytes": 2059920,
+        "go_gc_cycles": 1,
+        "go_gc_pause_ns": 49898000
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 58,
+        "actual_transactions": 58
+      }
+    },
+    {
+      "case_id": "transfers-serializable-t0.9-w8-r2",
+      "strategy": "serializable",
+      "workload": "transfers",
+      "theta": 0.9,
+      "workers": 8,
+      "repeat": 2,
+      "elapsed_ns": 259077700,
+      "requests": 50,
+      "successes": 47,
+      "requests_per_second": 192.99229536158455,
+      "successes_per_second": 181.4127576398895,
+      "latency_ns": {
+        "p50": 18588300,
+        "p95": 111349400,
+        "p99": 124116400,
+        "max": 124116400
+      },
+      "outcomes": {
+        "busy": 3,
+        "ok": 47
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "transactions": 115,
+        "transaction_ns": 1412810200,
+        "lock_ns": 0,
+        "serialization_retries": 65,
+        "deadlocks": 0,
+        "deadlock_retries": 0,
+        "retry_exhausted": 3,
+        "pool_acquisitions": 115,
+        "pool_acquisition_ns": 1609000,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 704512,
+        "relation_bytes_after": 1220608
+      },
+      "process": {
+        "go_heap_bytes_before": 1591328,
+        "go_heap_bytes_after": 1635728,
+        "go_allocated_bytes": 2011936,
+        "go_gc_cycles": 2,
+        "go_gc_pause_ns": 2624100
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 60,
+        "actual_transactions": 60
+      }
+    },
+    {
+      "case_id": "transfers-groupcommit-t0.9-w8-r1",
+      "strategy": "groupcommit",
+      "workload": "transfers",
+      "theta": 0.9,
+      "workers": 8,
+      "repeat": 1,
+      "elapsed_ns": 630436200,
+      "requests": 50,
+      "successes": 50,
+      "requests_per_second": 79.31016651645321,
+      "successes_per_second": 79.31016651645321,
+      "latency_ns": {
+        "p50": 61138400,
+        "p95": 277863400,
+        "p99": 293695100,
+        "max": 293695100
+      },
+      "outcomes": {
+        "ok": 50
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "transactions": 31,
+        "transaction_ns": 1768097800,
+        "lock_ns": 63842500,
+        "deadlocks": 0,
+        "group_batches": 31,
+        "group_requests": 50,
+        "group_queue_ns": 2879278300,
+        "group_commit_ns": 55796500,
+        "pool_acquisitions": 31,
+        "pool_acquisition_ns": 0,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 729088,
+        "relation_bytes_after": 983040
+      },
+      "process": {
+        "go_heap_bytes_before": 1267688,
+        "go_heap_bytes_after": 2652632,
+        "go_allocated_bytes": 1384944,
+        "go_gc_cycles": 0,
+        "go_gc_pause_ns": 0
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 63,
+        "actual_transactions": 63
+      }
+    },
+    {
+      "case_id": "transfers-groupcommit-t0.9-w8-r2",
+      "strategy": "groupcommit",
+      "workload": "transfers",
+      "theta": 0.9,
+      "workers": 8,
+      "repeat": 2,
+      "elapsed_ns": 349912900,
+      "requests": 50,
+      "successes": 50,
+      "requests_per_second": 142.89270272687858,
+      "successes_per_second": 142.89270272687858,
+      "latency_ns": {
+        "p50": 45210600,
+        "p95": 89728000,
+        "p99": 104433700,
+        "max": 104433700
+      },
+      "outcomes": {
+        "ok": 50
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "transactions": 28,
+        "transaction_ns": 864293200,
+        "lock_ns": 29463600,
+        "deadlocks": 0,
+        "group_batches": 28,
+        "group_requests": 50,
+        "group_queue_ns": 1552207600,
+        "group_commit_ns": 31221000,
+        "pool_acquisitions": 28,
+        "pool_acquisition_ns": 0,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 720896,
+        "relation_bytes_after": 983040
+      },
+      "process": {
+        "go_heap_bytes_before": 1288328,
+        "go_heap_bytes_after": 2655416,
+        "go_allocated_bytes": 1367088,
+        "go_gc_cycles": 0,
+        "go_gc_pause_ns": 0
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 63,
+        "actual_transactions": 63
+      }
+    },
+    {
+      "case_id": "transfers-splitting-t0.9-w8-r1",
+      "strategy": "splitting",
+      "workload": "transfers",
+      "theta": 0.9,
+      "workers": 8,
+      "repeat": 1,
+      "elapsed_ns": 157005600,
+      "requests": 50,
+      "successes": 50,
+      "requests_per_second": 318.45997849758226,
+      "successes_per_second": 318.45997849758226,
+      "latency_ns": {
+        "p50": 16618600,
+        "p95": 46914700,
+        "p99": 65462800,
+        "max": 65462800
+      },
+      "outcomes": {
+        "ok": 50
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "transactions": 50,
+        "transaction_ns": 960371100,
+        "lock_ns": 236192300,
+        "deadlocks": 0,
+        "pool_acquisitions": 50,
+        "pool_acquisition_ns": 671800,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 704512,
+        "relation_bytes_after": 1261568
+      },
+      "process": {
+        "go_heap_bytes_before": 1617656,
+        "go_heap_bytes_after": 1703776,
+        "go_allocated_bytes": 1297840,
+        "go_gc_cycles": 1,
+        "go_gc_pause_ns": 0
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 63,
+        "actual_transactions": 63
+      }
+    },
+    {
+      "case_id": "transfers-splitting-t0.9-w8-r2",
+      "strategy": "splitting",
+      "workload": "transfers",
+      "theta": 0.9,
+      "workers": 8,
+      "repeat": 2,
+      "elapsed_ns": 204490300,
+      "requests": 50,
+      "successes": 50,
+      "requests_per_second": 244.51037530875547,
+      "successes_per_second": 244.51037530875547,
+      "latency_ns": {
+        "p50": 20254500,
+        "p95": 69331500,
+        "p99": 90350000,
+        "max": 90350000
+      },
+      "outcomes": {
+        "ok": 50
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "transactions": 50,
+        "transaction_ns": 1411244400,
+        "lock_ns": 446322500,
+        "deadlocks": 0,
+        "pool_acquisitions": 50,
+        "pool_acquisition_ns": 0,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 704512,
+        "relation_bytes_after": 1376256
+      },
+      "process": {
+        "go_heap_bytes_before": 1614728,
+        "go_heap_bytes_after": 1755320,
+        "go_allocated_bytes": 1302768,
+        "go_gc_cycles": 1,
+        "go_gc_pause_ns": 0
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 63,
+        "actual_transactions": 63
+      }
+    },
+    {
+      "case_id": "transfers-broken-t0.9-w8-r1",
+      "strategy": "broken",
+      "workload": "transfers",
+      "theta": 0.9,
+      "workers": 8,
+      "repeat": 1,
+      "elapsed_ns": 57787900,
+      "requests": 50,
+      "successes": 50,
+      "requests_per_second": 865.2330332128352,
+      "successes_per_second": 865.2330332128352,
+      "latency_ns": {
+        "p50": 7301400,
+        "p95": 13988600,
+        "p99": 16368100,
+        "max": 16368100
+      },
+      "outcomes": {
+        "ok": 50
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "pool_acquisitions": 50,
+        "pool_acquisition_ns": 2398900,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 81920,
+        "relation_bytes_after": 81920
+      },
+      "process": {
+        "go_heap_bytes_before": 1543216,
+        "go_heap_bytes_after": 1798920,
+        "go_allocated_bytes": 255704,
+        "go_gc_cycles": 0,
+        "go_gc_pause_ns": 0
+      },
+      "correctness": {
+        "ok": false,
+        "reconciliation_findings": 9,
+        "reference_mismatches": 9,
+        "expected_transactions": 62,
+        "actual_transactions": 62,
+        "issues": [
+          "reconciliation: merchant.0 expected 7516 posted, observed 6935",
+          "reconciliation: merchant.2 expected 6702 posted, observed 6610",
+          "reconciliation: merchant.3 expected 6707 posted, observed 6509",
+          "reconciliation: wallet.0 expected 6288 posted, observed 6292",
+          "reconciliation: wallet.1 expected 6160 posted, observed 6211",
+          "reconciliation: wallet.10 expected 6159 posted, observed 6209",
+          "reconciliation: wallet.2 expected 5969 posted, observed 6010",
+          "reconciliation: wallet.4 expected 6062 posted, observed 6137",
+          "reconciliation: wallet.7 expected 6118 posted, observed 6248",
+          "merchant.0 reference posted/reserved 7516/0, observed 6935/0",
+          "merchant.2 reference posted/reserved 6702/0, observed 6610/0",
+          "merchant.3 reference posted/reserved 6707/0, observed 6509/0",
+          "wallet.0 reference posted/reserved 6288/0, observed 6292/0",
+          "wallet.1 reference posted/reserved 6160/0, observed 6211/0",
+          "wallet.10 reference posted/reserved 6159/0, observed 6209/0",
+          "wallet.2 reference posted/reserved 5969/0, observed 6010/0",
+          "wallet.4 reference posted/reserved 6062/0, observed 6137/0",
+          "wallet.7 reference posted/reserved 6118/0, observed 6248/0"
+        ]
+      }
+    },
+    {
+      "case_id": "transfers-broken-t0.9-w8-r2",
+      "strategy": "broken",
+      "workload": "transfers",
+      "theta": 0.9,
+      "workers": 8,
+      "repeat": 2,
+      "elapsed_ns": 58563100,
+      "requests": 50,
+      "successes": 50,
+      "requests_per_second": 853.7799399280434,
+      "successes_per_second": 853.7799399280434,
+      "latency_ns": {
+        "p50": 7226900,
+        "p95": 17211700,
+        "p99": 20281600,
+        "max": 20281600
+      },
+      "outcomes": {
+        "ok": 50
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "pool_acquisitions": 50,
+        "pool_acquisition_ns": 0,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 81920,
+        "relation_bytes_after": 81920
+      },
+      "process": {
+        "go_heap_bytes_before": 1550544,
+        "go_heap_bytes_after": 1809912,
+        "go_allocated_bytes": 259368,
+        "go_gc_cycles": 0,
+        "go_gc_pause_ns": 0
+      },
+      "correctness": {
+        "ok": false,
+        "reconciliation_findings": 11,
+        "reference_mismatches": 11,
+        "expected_transactions": 62,
+        "actual_transactions": 62,
+        "issues": [
+          "reconciliation: merchant.0 expected 7516 posted, observed 6987",
+          "reconciliation: merchant.1 expected 6864 posted, observed 6765",
+          "reconciliation: merchant.2 expected 6702 posted, observed 6681",
+          "reconciliation: merchant.3 expected 6707 posted, observed 6549",
+          "reconciliation: merchant.4 expected 6591 posted, observed 6552",
+          "reconciliation: wallet.0 expected 6288 posted, observed 6292",
+          "reconciliation: wallet.1 expected 6160 posted, observed 6180",
+          "reconciliation: wallet.10 expected 6159 posted, observed 6165",
+          "reconciliation: wallet.2 expected 5969 posted, observed 6054",
+          "reconciliation: wallet.4 expected 6062 posted, observed 6213",
+          "reconciliation: wallet.7 expected 6118 posted, observed 6149",
+          "merchant.0 reference posted/reserved 7516/0, observed 6987/0",
+          "merchant.1 reference posted/reserved 6864/0, observed 6765/0",
+          "merchant.2 reference posted/reserved 6702/0, observed 6681/0",
+          "merchant.3 reference posted/reserved 6707/0, observed 6549/0",
+          "merchant.4 reference posted/reserved 6591/0, observed 6552/0",
+          "wallet.0 reference posted/reserved 6288/0, observed 6292/0",
+          "wallet.1 reference posted/reserved 6160/0, observed 6180/0",
+          "wallet.10 reference posted/reserved 6159/0, observed 6165/0",
+          "wallet.2 reference posted/reserved 5969/0, observed 6054/0"
+        ]
+      }
+    },
+    {
+      "case_id": "transfers-rowlock-t1.1-w1-r1",
+      "strategy": "rowlock",
+      "workload": "transfers",
+      "theta": 1.1,
+      "workers": 1,
+      "repeat": 1,
+      "elapsed_ns": 749159400,
+      "requests": 50,
+      "successes": 50,
+      "requests_per_second": 66.7414705068107,
+      "successes_per_second": 66.7414705068107,
+      "latency_ns": {
+        "p50": 14365000,
+        "p95": 19010000,
+        "p99": 25840500,
+        "max": 25840500
+      },
+      "outcomes": {
+        "ok": 50
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "transactions": 50,
+        "transaction_ns": 731470300,
+        "lock_ns": 45418600,
+        "deadlocks": 0,
+        "pool_acquisitions": 50,
+        "pool_acquisition_ns": 0,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 704512,
+        "relation_bytes_after": 892928
+      },
+      "process": {
+        "go_heap_bytes_before": 996232,
+        "go_heap_bytes_after": 2167816,
+        "go_allocated_bytes": 1171584,
+        "go_gc_cycles": 0,
+        "go_gc_pause_ns": 0
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 63,
+        "actual_transactions": 63
+      }
+    },
+    {
+      "case_id": "transfers-rowlock-t1.1-w1-r2",
+      "strategy": "rowlock",
+      "workload": "transfers",
+      "theta": 1.1,
+      "workers": 1,
+      "repeat": 2,
+      "elapsed_ns": 733724100,
+      "requests": 50,
+      "successes": 50,
+      "requests_per_second": 68.14550591973196,
+      "successes_per_second": 68.14550591973196,
+      "latency_ns": {
+        "p50": 13464400,
+        "p95": 20222800,
+        "p99": 23108500,
+        "max": 23108500
+      },
+      "outcomes": {
+        "ok": 50
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "transactions": 50,
+        "transaction_ns": 709431400,
+        "lock_ns": 53823000,
+        "deadlocks": 0,
+        "pool_acquisitions": 50,
+        "pool_acquisition_ns": 540400,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 704512,
+        "relation_bytes_after": 892928
+      },
+      "process": {
+        "go_heap_bytes_before": 995048,
+        "go_heap_bytes_after": 2166776,
+        "go_allocated_bytes": 1171728,
+        "go_gc_cycles": 0,
+        "go_gc_pause_ns": 0
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 63,
+        "actual_transactions": 63
+      }
+    },
+    {
+      "case_id": "transfers-serializable-t1.1-w1-r1",
+      "strategy": "serializable",
+      "workload": "transfers",
+      "theta": 1.1,
+      "workers": 1,
+      "repeat": 1,
+      "elapsed_ns": 843978700,
+      "requests": 50,
+      "successes": 50,
+      "requests_per_second": 59.24320127984273,
+      "successes_per_second": 59.24320127984273,
+      "latency_ns": {
+        "p50": 15484600,
+        "p95": 26207500,
+        "p99": 30108200,
+        "max": 30108200
+      },
+      "outcomes": {
+        "ok": 50
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "transactions": 50,
+        "transaction_ns": 799287500,
+        "lock_ns": 0,
+        "serialization_retries": 0,
+        "deadlocks": 0,
+        "deadlock_retries": 0,
+        "retry_exhausted": 0,
+        "pool_acquisitions": 50,
+        "pool_acquisition_ns": 0,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 704512,
+        "relation_bytes_after": 892928
+      },
+      "process": {
+        "go_heap_bytes_before": 999552,
+        "go_heap_bytes_after": 2159424,
+        "go_allocated_bytes": 1159872,
+        "go_gc_cycles": 0,
+        "go_gc_pause_ns": 0
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 63,
+        "actual_transactions": 63
+      }
+    },
+    {
+      "case_id": "transfers-serializable-t1.1-w1-r2",
+      "strategy": "serializable",
+      "workload": "transfers",
+      "theta": 1.1,
+      "workers": 1,
+      "repeat": 2,
+      "elapsed_ns": 959038300,
+      "requests": 50,
+      "successes": 50,
+      "requests_per_second": 52.13556121794093,
+      "successes_per_second": 52.13556121794093,
+      "latency_ns": {
+        "p50": 14816200,
+        "p95": 46757800,
+        "p99": 110042400,
+        "max": 110042400
+      },
+      "outcomes": {
+        "ok": 50
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "transactions": 50,
+        "transaction_ns": 937197600,
+        "lock_ns": 0,
+        "serialization_retries": 0,
+        "deadlocks": 0,
+        "deadlock_retries": 0,
+        "retry_exhausted": 0,
+        "pool_acquisitions": 50,
+        "pool_acquisition_ns": 0,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 704512,
+        "relation_bytes_after": 892928
+      },
+      "process": {
+        "go_heap_bytes_before": 1000128,
+        "go_heap_bytes_after": 2163008,
+        "go_allocated_bytes": 1162880,
+        "go_gc_cycles": 0,
+        "go_gc_pause_ns": 0
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 63,
+        "actual_transactions": 63
+      }
+    },
+    {
+      "case_id": "transfers-groupcommit-t1.1-w1-r1",
+      "strategy": "groupcommit",
+      "workload": "transfers",
+      "theta": 1.1,
+      "workers": 1,
+      "repeat": 1,
+      "elapsed_ns": 1169271200,
+      "requests": 50,
+      "successes": 50,
+      "requests_per_second": 42.76167924088099,
+      "successes_per_second": 42.76167924088099,
+      "latency_ns": {
+        "p50": 20376800,
+        "p95": 41024500,
+        "p99": 54934900,
+        "max": 54934900
+      },
+      "outcomes": {
+        "ok": 50
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "transactions": 50,
+        "transaction_ns": 1027108000,
+        "lock_ns": 52365200,
+        "deadlocks": 0,
+        "group_batches": 50,
+        "group_requests": 50,
+        "group_queue_ns": 280336700,
+        "group_commit_ns": 86207900,
+        "pool_acquisitions": 50,
+        "pool_acquisition_ns": 1672200,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 720896,
+        "relation_bytes_after": 909312
+      },
+      "process": {
+        "go_heap_bytes_before": 1041832,
+        "go_heap_bytes_after": 2499904,
+        "go_allocated_bytes": 1458072,
+        "go_gc_cycles": 0,
+        "go_gc_pause_ns": 0
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 63,
+        "actual_transactions": 63
+      }
+    },
+    {
+      "case_id": "transfers-groupcommit-t1.1-w1-r2",
+      "strategy": "groupcommit",
+      "workload": "transfers",
+      "theta": 1.1,
+      "workers": 1,
+      "repeat": 2,
+      "elapsed_ns": 1159562600,
+      "requests": 50,
+      "successes": 50,
+      "requests_per_second": 43.11970737931699,
+      "successes_per_second": 43.11970737931699,
+      "latency_ns": {
+        "p50": 22205200,
+        "p95": 27868200,
+        "p99": 31058400,
+        "max": 31058400
+      },
+      "outcomes": {
+        "ok": 50
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "transactions": 50,
+        "transaction_ns": 1009885800,
+        "lock_ns": 53024700,
+        "deadlocks": 0,
+        "group_batches": 50,
+        "group_requests": 50,
+        "group_queue_ns": 287304300,
+        "group_commit_ns": 60870900,
+        "pool_acquisitions": 50,
+        "pool_acquisition_ns": 0,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 720896,
+        "relation_bytes_after": 909312
+      },
+      "process": {
+        "go_heap_bytes_before": 1039544,
+        "go_heap_bytes_after": 2500800,
+        "go_allocated_bytes": 1461256,
+        "go_gc_cycles": 0,
+        "go_gc_pause_ns": 0
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 63,
+        "actual_transactions": 63
+      }
+    },
+    {
+      "case_id": "transfers-splitting-t1.1-w1-r1",
+      "strategy": "splitting",
+      "workload": "transfers",
+      "theta": 1.1,
+      "workers": 1,
+      "repeat": 1,
+      "elapsed_ns": 753824100,
+      "requests": 50,
+      "successes": 50,
+      "requests_per_second": 66.32847105843392,
+      "successes_per_second": 66.32847105843392,
+      "latency_ns": {
+        "p50": 14775800,
+        "p95": 17389000,
+        "p99": 18338100,
+        "max": 18338100
+      },
+      "outcomes": {
+        "ok": 50
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "transactions": 50,
+        "transaction_ns": 726586300,
+        "lock_ns": 53114900,
+        "deadlocks": 0,
+        "pool_acquisitions": 50,
+        "pool_acquisition_ns": 0,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 704512,
+        "relation_bytes_after": 892928
+      },
+      "process": {
+        "go_heap_bytes_before": 1008248,
+        "go_heap_bytes_after": 2285992,
+        "go_allocated_bytes": 1277744,
+        "go_gc_cycles": 0,
+        "go_gc_pause_ns": 0
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 63,
+        "actual_transactions": 63
+      }
+    },
+    {
+      "case_id": "transfers-splitting-t1.1-w1-r2",
+      "strategy": "splitting",
+      "workload": "transfers",
+      "theta": 1.1,
+      "workers": 1,
+      "repeat": 2,
+      "elapsed_ns": 730619100,
+      "requests": 50,
+      "successes": 50,
+      "requests_per_second": 68.43511208507962,
+      "successes_per_second": 68.43511208507962,
+      "latency_ns": {
+        "p50": 13718400,
+        "p95": 18989700,
+        "p99": 24901400,
+        "max": 24901400
+      },
+      "outcomes": {
+        "ok": 50
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "transactions": 50,
+        "transaction_ns": 701401300,
+        "lock_ns": 56445900,
+        "deadlocks": 0,
+        "pool_acquisitions": 50,
+        "pool_acquisition_ns": 0,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 704512,
+        "relation_bytes_after": 892928
+      },
+      "process": {
+        "go_heap_bytes_before": 1008600,
+        "go_heap_bytes_after": 2289320,
+        "go_allocated_bytes": 1280720,
+        "go_gc_cycles": 0,
+        "go_gc_pause_ns": 0
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 63,
+        "actual_transactions": 63
+      }
+    },
+    {
+      "case_id": "transfers-broken-t1.1-w1-r1",
+      "strategy": "broken",
+      "workload": "transfers",
+      "theta": 1.1,
+      "workers": 1,
+      "repeat": 1,
+      "elapsed_ns": 154768100,
+      "requests": 50,
+      "successes": 50,
+      "requests_per_second": 323.0639905768695,
+      "successes_per_second": 323.0639905768695,
+      "latency_ns": {
+        "p50": 3046600,
+        "p95": 3831800,
+        "p99": 4206300,
+        "max": 4206300
+      },
+      "outcomes": {
+        "ok": 50
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "pool_acquisitions": 50,
+        "pool_acquisition_ns": 0,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 81920,
+        "relation_bytes_after": 81920
+      },
+      "process": {
+        "go_heap_bytes_before": 1063864,
+        "go_heap_bytes_after": 1308456,
+        "go_allocated_bytes": 244592,
+        "go_gc_cycles": 0,
+        "go_gc_pause_ns": 0
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 62,
+        "actual_transactions": 62
+      }
+    },
+    {
+      "case_id": "transfers-broken-t1.1-w1-r2",
+      "strategy": "broken",
+      "workload": "transfers",
+      "theta": 1.1,
+      "workers": 1,
+      "repeat": 2,
+      "elapsed_ns": 183756700,
+      "requests": 50,
+      "successes": 50,
+      "requests_per_second": 272.09892210733,
+      "successes_per_second": 272.09892210733,
+      "latency_ns": {
+        "p50": 3606800,
+        "p95": 4481500,
+        "p99": 5898700,
+        "max": 5898700
+      },
+      "outcomes": {
+        "ok": 50
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "pool_acquisitions": 50,
+        "pool_acquisition_ns": 568000,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 81920,
+        "relation_bytes_after": 81920
+      },
+      "process": {
+        "go_heap_bytes_before": 1058760,
+        "go_heap_bytes_after": 1303496,
+        "go_allocated_bytes": 244736,
+        "go_gc_cycles": 0,
+        "go_gc_pause_ns": 0
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 62,
+        "actual_transactions": 62
+      }
+    },
+    {
+      "case_id": "transfers-rowlock-t1.1-w8-r1",
+      "strategy": "rowlock",
+      "workload": "transfers",
+      "theta": 1.1,
+      "workers": 8,
+      "repeat": 1,
+      "elapsed_ns": 425142700,
+      "requests": 50,
+      "successes": 50,
+      "requests_per_second": 117.60757035226055,
+      "successes_per_second": 117.60757035226055,
+      "latency_ns": {
+        "p50": 36762700,
+        "p95": 144183900,
+        "p99": 146119300,
+        "max": 146119300
+      },
+      "outcomes": {
+        "ok": 50
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "transactions": 50,
+        "transaction_ns": 2700387700,
+        "lock_ns": 1661522600,
+        "deadlocks": 0,
+        "pool_acquisitions": 50,
+        "pool_acquisition_ns": 0,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 704512,
+        "relation_bytes_after": 1204224
+      },
+      "process": {
+        "go_heap_bytes_before": 1650808,
+        "go_heap_bytes_after": 2838784,
+        "go_allocated_bytes": 1187976,
+        "go_gc_cycles": 0,
+        "go_gc_pause_ns": 0
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 63,
+        "actual_transactions": 63
+      }
+    },
+    {
+      "case_id": "transfers-rowlock-t1.1-w8-r2",
+      "strategy": "rowlock",
+      "workload": "transfers",
+      "theta": 1.1,
+      "workers": 8,
+      "repeat": 2,
+      "elapsed_ns": 394596700,
+      "requests": 50,
+      "successes": 50,
+      "requests_per_second": 126.7116526823463,
+      "successes_per_second": 126.7116526823463,
+      "latency_ns": {
+        "p50": 28136300,
+        "p95": 130877900,
+        "p99": 152253700,
+        "max": 152253700
+      },
+      "outcomes": {
+        "ok": 50
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "transactions": 50,
+        "transaction_ns": 2569616700,
+        "lock_ns": 1617854700,
+        "deadlocks": 0,
+        "pool_acquisitions": 50,
+        "pool_acquisition_ns": 0,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 704512,
+        "relation_bytes_after": 1212416
+      },
+      "process": {
+        "go_heap_bytes_before": 1663448,
+        "go_heap_bytes_after": 2301816,
+        "go_allocated_bytes": 1195968,
+        "go_gc_cycles": 1,
+        "go_gc_pause_ns": 467500
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 63,
+        "actual_transactions": 63
+      }
+    },
+    {
+      "case_id": "transfers-serializable-t1.1-w8-r1",
+      "strategy": "serializable",
+      "workload": "transfers",
+      "theta": 1.1,
+      "workers": 8,
+      "repeat": 1,
+      "elapsed_ns": 399456500,
+      "requests": 50,
+      "successes": 43,
+      "requests_per_second": 125.17007483918775,
+      "successes_per_second": 107.64626436170147,
+      "latency_ns": {
+        "p50": 28977400,
+        "p95": 139137900,
+        "p99": 145614000,
+        "max": 145614000
+      },
+      "outcomes": {
+        "busy": 7,
+        "ok": 43
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "transactions": 118,
+        "transaction_ns": 2202415500,
+        "lock_ns": 0,
+        "serialization_retries": 68,
+        "deadlocks": 0,
+        "deadlock_retries": 0,
+        "retry_exhausted": 7,
+        "pool_acquisitions": 118,
+        "pool_acquisition_ns": 400300,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 704512,
+        "relation_bytes_after": 1228800
+      },
+      "process": {
+        "go_heap_bytes_before": 1658912,
+        "go_heap_bytes_after": 1935216,
+        "go_allocated_bytes": 1963776,
+        "go_gc_cycles": 3,
+        "go_gc_pause_ns": 1537800
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 56,
+        "actual_transactions": 56
+      }
+    },
+    {
+      "case_id": "transfers-serializable-t1.1-w8-r2",
+      "strategy": "serializable",
+      "workload": "transfers",
+      "theta": 1.1,
+      "workers": 8,
+      "repeat": 2,
+      "elapsed_ns": 505416000,
+      "requests": 50,
+      "successes": 44,
+      "requests_per_second": 98.9284074900676,
+      "successes_per_second": 87.05699859125949,
+      "latency_ns": {
+        "p50": 36367000,
+        "p95": 164999200,
+        "p99": 169124600,
+        "max": 169124600
+      },
+      "outcomes": {
+        "busy": 6,
+        "ok": 44
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "transactions": 131,
+        "transaction_ns": 2649891800,
+        "lock_ns": 0,
+        "serialization_retries": 81,
+        "deadlocks": 0,
+        "deadlock_retries": 0,
+        "retry_exhausted": 6,
+        "pool_acquisitions": 131,
+        "pool_acquisition_ns": 0,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 704512,
+        "relation_bytes_after": 1122304
+      },
+      "process": {
+        "go_heap_bytes_before": 1664992,
+        "go_heap_bytes_after": 1822400,
+        "go_allocated_bytes": 2149944,
+        "go_gc_cycles": 2,
+        "go_gc_pause_ns": 505100
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 57,
+        "actual_transactions": 57
+      }
+    },
+    {
+      "case_id": "transfers-groupcommit-t1.1-w8-r1",
+      "strategy": "groupcommit",
+      "workload": "transfers",
+      "theta": 1.1,
+      "workers": 8,
+      "repeat": 1,
+      "elapsed_ns": 623422300,
+      "requests": 50,
+      "successes": 50,
+      "requests_per_second": 80.20245666540963,
+      "successes_per_second": 80.20245666540963,
+      "latency_ns": {
+        "p50": 81907500,
+        "p95": 177881900,
+        "p99": 207129900,
+        "max": 207129900
+      },
+      "outcomes": {
+        "ok": 50
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "transactions": 30,
+        "transaction_ns": 1587034700,
+        "lock_ns": 54799000,
+        "deadlocks": 0,
+        "group_batches": 30,
+        "group_requests": 50,
+        "group_queue_ns": 2882817500,
+        "group_commit_ns": 54011000,
+        "pool_acquisitions": 30,
+        "pool_acquisition_ns": 0,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 720896,
+        "relation_bytes_after": 974848
+      },
+      "process": {
+        "go_heap_bytes_before": 1342392,
+        "go_heap_bytes_after": 2717816,
+        "go_allocated_bytes": 1375424,
+        "go_gc_cycles": 0,
+        "go_gc_pause_ns": 0
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 63,
+        "actual_transactions": 63
+      }
+    },
+    {
+      "case_id": "transfers-groupcommit-t1.1-w8-r2",
+      "strategy": "groupcommit",
+      "workload": "transfers",
+      "theta": 1.1,
+      "workers": 8,
+      "repeat": 2,
+      "elapsed_ns": 432671600,
+      "requests": 50,
+      "successes": 50,
+      "requests_per_second": 115.5610860523316,
+      "successes_per_second": 115.5610860523316,
+      "latency_ns": {
+        "p50": 56794800,
+        "p95": 115729600,
+        "p99": 129581000,
+        "max": 129581000
+      },
+      "outcomes": {
+        "ok": 50
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "transactions": 27,
+        "transaction_ns": 1130332900,
+        "lock_ns": 37053800,
+        "deadlocks": 0,
+        "group_batches": 27,
+        "group_requests": 50,
+        "group_queue_ns": 2083681500,
+        "group_commit_ns": 53743000,
+        "pool_acquisitions": 27,
+        "pool_acquisition_ns": 0,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 720896,
+        "relation_bytes_after": 999424
+      },
+      "process": {
+        "go_heap_bytes_before": 1343192,
+        "go_heap_bytes_after": 2703848,
+        "go_allocated_bytes": 1360656,
+        "go_gc_cycles": 0,
+        "go_gc_pause_ns": 0
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 63,
+        "actual_transactions": 63
+      }
+    },
+    {
+      "case_id": "transfers-splitting-t1.1-w8-r1",
+      "strategy": "splitting",
+      "workload": "transfers",
+      "theta": 1.1,
+      "workers": 8,
+      "repeat": 1,
+      "elapsed_ns": 269643800,
+      "requests": 50,
+      "successes": 50,
+      "requests_per_second": 185.4298151858118,
+      "successes_per_second": 185.4298151858118,
+      "latency_ns": {
+        "p50": 39218100,
+        "p95": 73575800,
+        "p99": 101447500,
+        "max": 101447500
+      },
+      "outcomes": {
+        "ok": 50
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "transactions": 50,
+        "transaction_ns": 1967649400,
+        "lock_ns": 466332400,
+        "deadlocks": 0,
+        "pool_acquisitions": 50,
+        "pool_acquisition_ns": 0,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 704512,
+        "relation_bytes_after": 1474560
+      },
+      "process": {
+        "go_heap_bytes_before": 1658904,
+        "go_heap_bytes_after": 2072496,
+        "go_allocated_bytes": 1304272,
+        "go_gc_cycles": 1,
+        "go_gc_pause_ns": 2644700
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 63,
+        "actual_transactions": 63
+      }
+    },
+    {
+      "case_id": "transfers-splitting-t1.1-w8-r2",
+      "strategy": "splitting",
+      "workload": "transfers",
+      "theta": 1.1,
+      "workers": 8,
+      "repeat": 2,
+      "elapsed_ns": 366249700,
+      "requests": 50,
+      "successes": 50,
+      "requests_per_second": 136.51888315539918,
+      "successes_per_second": 136.51888315539918,
+      "latency_ns": {
+        "p50": 47480600,
+        "p95": 82185800,
+        "p99": 104977600,
+        "max": 104977600
+      },
+      "outcomes": {
+        "ok": 50
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "transactions": 50,
+        "transaction_ns": 2477030300,
+        "lock_ns": 519573800,
+        "deadlocks": 0,
+        "pool_acquisitions": 50,
+        "pool_acquisition_ns": 0,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 704512,
+        "relation_bytes_after": 1114112
+      },
+      "process": {
+        "go_heap_bytes_before": 1670920,
+        "go_heap_bytes_after": 2046160,
+        "go_allocated_bytes": 1303024,
+        "go_gc_cycles": 1,
+        "go_gc_pause_ns": 2052400
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 63,
+        "actual_transactions": 63
+      }
+    },
+    {
+      "case_id": "transfers-broken-t1.1-w8-r1",
+      "strategy": "broken",
+      "workload": "transfers",
+      "theta": 1.1,
+      "workers": 8,
+      "repeat": 1,
+      "elapsed_ns": 72287700,
+      "requests": 50,
+      "successes": 50,
+      "requests_per_second": 691.6806040308379,
+      "successes_per_second": 691.6806040308379,
+      "latency_ns": {
+        "p50": 8941700,
+        "p95": 17612600,
+        "p99": 20990100,
+        "max": 20990100
+      },
+      "outcomes": {
+        "ok": 50
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "pool_acquisitions": 50,
+        "pool_acquisition_ns": 0,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 81920,
+        "relation_bytes_after": 81920
+      },
+      "process": {
+        "go_heap_bytes_before": 1617824,
+        "go_heap_bytes_after": 1872168,
+        "go_allocated_bytes": 254344,
+        "go_gc_cycles": 0,
+        "go_gc_pause_ns": 0
+      },
+      "correctness": {
+        "ok": false,
+        "reconciliation_findings": 10,
+        "reference_mismatches": 10,
+        "expected_transactions": 62,
+        "actual_transactions": 62,
+        "issues": [
+          "reconciliation: merchant.0 expected 7769 posted, observed 7136",
+          "reconciliation: merchant.2 expected 6803 posted, observed 6719",
+          "reconciliation: merchant.3 expected 6674 posted, observed 6567",
+          "reconciliation: wallet.1 expected 6160 posted, observed 6235",
+          "reconciliation: wallet.10 expected 6159 posted, observed 6196",
+          "reconciliation: wallet.2 expected 5969 posted, observed 6061",
+          "reconciliation: wallet.4 expected 6062 posted, observed 6158",
+          "reconciliation: wallet.5 expected 6184 posted, observed 6227",
+          "reconciliation: wallet.6 expected 6118 posted, observed 6165",
+          "reconciliation: wallet.7 expected 6118 posted, observed 6230",
+          "merchant.0 reference posted/reserved 7769/0, observed 7136/0",
+          "merchant.2 reference posted/reserved 6803/0, observed 6719/0",
+          "merchant.3 reference posted/reserved 6674/0, observed 6567/0",
+          "wallet.1 reference posted/reserved 6160/0, observed 6235/0",
+          "wallet.10 reference posted/reserved 6159/0, observed 6196/0",
+          "wallet.2 reference posted/reserved 5969/0, observed 6061/0",
+          "wallet.4 reference posted/reserved 6062/0, observed 6158/0",
+          "wallet.5 reference posted/reserved 6184/0, observed 6227/0",
+          "wallet.6 reference posted/reserved 6118/0, observed 6165/0",
+          "wallet.7 reference posted/reserved 6118/0, observed 6230/0"
+        ]
+      }
+    },
+    {
+      "case_id": "transfers-broken-t1.1-w8-r2",
+      "strategy": "broken",
+      "workload": "transfers",
+      "theta": 1.1,
+      "workers": 8,
+      "repeat": 2,
+      "elapsed_ns": 60895600,
+      "requests": 50,
+      "successes": 50,
+      "requests_per_second": 821.0773849013722,
+      "successes_per_second": 821.0773849013722,
+      "latency_ns": {
+        "p50": 6716100,
+        "p95": 23690900,
+        "p99": 30625800,
+        "max": 30625800
+      },
+      "outcomes": {
+        "ok": 50
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "pool_acquisitions": 50,
+        "pool_acquisition_ns": 0,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 81920,
+        "relation_bytes_after": 81920
+      },
+      "process": {
+        "go_heap_bytes_before": 1618176,
+        "go_heap_bytes_after": 1873992,
+        "go_allocated_bytes": 255816,
+        "go_gc_cycles": 0,
+        "go_gc_pause_ns": 0
+      },
+      "correctness": {
+        "ok": false,
+        "reconciliation_findings": 11,
+        "reference_mismatches": 11,
+        "expected_transactions": 62,
+        "actual_transactions": 62,
+        "issues": [
+          "reconciliation: merchant.0 expected 7769 posted, observed 7034",
+          "reconciliation: merchant.1 expected 6764 posted, observed 6739",
+          "reconciliation: merchant.2 expected 6803 posted, observed 6699",
+          "reconciliation: merchant.3 expected 6674 posted, observed 6642",
+          "reconciliation: wallet.0 expected 6288 posted, observed 6314",
+          "reconciliation: wallet.1 expected 6160 posted, observed 6211",
+          "reconciliation: wallet.10 expected 6159 posted, observed 6202",
+          "reconciliation: wallet.11 expected 6186 posted, observed 6229",
+          "reconciliation: wallet.2 expected 5969 posted, observed 5984",
+          "reconciliation: wallet.6 expected 6118 posted, observed 6140",
+          "reconciliation: wallet.7 expected 6118 posted, observed 6167",
+          "merchant.0 reference posted/reserved 7769/0, observed 7034/0",
+          "merchant.1 reference posted/reserved 6764/0, observed 6739/0",
+          "merchant.2 reference posted/reserved 6803/0, observed 6699/0",
+          "merchant.3 reference posted/reserved 6674/0, observed 6642/0",
+          "wallet.0 reference posted/reserved 6288/0, observed 6314/0",
+          "wallet.1 reference posted/reserved 6160/0, observed 6211/0",
+          "wallet.10 reference posted/reserved 6159/0, observed 6202/0",
+          "wallet.11 reference posted/reserved 6186/0, observed 6229/0",
+          "wallet.2 reference posted/reserved 5969/0, observed 5984/0"
+        ]
+      }
+    },
+    {
+      "case_id": "payouts-rowlock-t1.1-w1-r1",
+      "strategy": "rowlock",
+      "workload": "payouts",
+      "theta": 1.1,
+      "workers": 1,
+      "repeat": 1,
+      "elapsed_ns": 821052000,
+      "requests": 50,
+      "successes": 50,
+      "requests_per_second": 60.89748274165339,
+      "successes_per_second": 60.89748274165339,
+      "latency_ns": {
+        "p50": 16339500,
+        "p95": 20041500,
+        "p99": 21082600,
+        "max": 21082600
+      },
+      "outcomes": {
+        "ok": 50
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "transactions": 50,
+        "transaction_ns": 793077700,
+        "lock_ns": 59534700,
+        "deadlocks": 0,
+        "pool_acquisitions": 50,
+        "pool_acquisition_ns": 0,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 704512,
+        "relation_bytes_after": 892928
+      },
+      "process": {
+        "go_heap_bytes_before": 1057672,
+        "go_heap_bytes_after": 2229368,
+        "go_allocated_bytes": 1171696,
+        "go_gc_cycles": 0,
+        "go_gc_pause_ns": 0
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 63,
+        "actual_transactions": 63
+      }
+    },
+    {
+      "case_id": "payouts-rowlock-t1.1-w1-r2",
+      "strategy": "rowlock",
+      "workload": "payouts",
+      "theta": 1.1,
+      "workers": 1,
+      "repeat": 2,
+      "elapsed_ns": 833625500,
+      "requests": 50,
+      "successes": 50,
+      "requests_per_second": 59.97897137263675,
+      "successes_per_second": 59.97897137263675,
+      "latency_ns": {
+        "p50": 15537400,
+        "p95": 20132100,
+        "p99": 43795600,
+        "max": 43795600
+      },
+      "outcomes": {
+        "ok": 50
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "transactions": 50,
+        "transaction_ns": 800260900,
+        "lock_ns": 58865200,
+        "deadlocks": 0,
+        "pool_acquisitions": 50,
+        "pool_acquisition_ns": 0,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 704512,
+        "relation_bytes_after": 892928
+      },
+      "process": {
+        "go_heap_bytes_before": 1060312,
+        "go_heap_bytes_after": 2232072,
+        "go_allocated_bytes": 1171760,
+        "go_gc_cycles": 0,
+        "go_gc_pause_ns": 0
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 63,
+        "actual_transactions": 63
+      }
+    },
+    {
+      "case_id": "payouts-serializable-t1.1-w1-r1",
+      "strategy": "serializable",
+      "workload": "payouts",
+      "theta": 1.1,
+      "workers": 1,
+      "repeat": 1,
+      "elapsed_ns": 861774300,
+      "requests": 50,
+      "successes": 50,
+      "requests_per_second": 58.01983187477278,
+      "successes_per_second": 58.01983187477278,
+      "latency_ns": {
+        "p50": 16185100,
+        "p95": 22892500,
+        "p99": 43913800,
+        "max": 43913800
+      },
+      "outcomes": {
+        "ok": 50
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "transactions": 50,
+        "transaction_ns": 831957200,
+        "lock_ns": 0,
+        "serialization_retries": 0,
+        "deadlocks": 0,
+        "deadlock_retries": 0,
+        "retry_exhausted": 0,
+        "pool_acquisitions": 50,
+        "pool_acquisition_ns": 0,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 704512,
+        "relation_bytes_after": 892928
+      },
+      "process": {
+        "go_heap_bytes_before": 1062256,
+        "go_heap_bytes_after": 2222080,
+        "go_allocated_bytes": 1159824,
+        "go_gc_cycles": 0,
+        "go_gc_pause_ns": 0
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 63,
+        "actual_transactions": 63
+      }
+    },
+    {
+      "case_id": "payouts-serializable-t1.1-w1-r2",
+      "strategy": "serializable",
+      "workload": "payouts",
+      "theta": 1.1,
+      "workers": 1,
+      "repeat": 2,
+      "elapsed_ns": 1061194300,
+      "requests": 50,
+      "successes": 50,
+      "requests_per_second": 47.11672499560166,
+      "successes_per_second": 47.11672499560166,
+      "latency_ns": {
+        "p50": 16539400,
+        "p95": 34665600,
+        "p99": 107595000,
+        "max": 107595000
+      },
+      "outcomes": {
+        "ok": 50
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "transactions": 50,
+        "transaction_ns": 1033471500,
+        "lock_ns": 0,
+        "serialization_retries": 0,
+        "deadlocks": 0,
+        "deadlock_retries": 0,
+        "retry_exhausted": 0,
+        "pool_acquisitions": 50,
+        "pool_acquisition_ns": 0,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 704512,
+        "relation_bytes_after": 892928
+      },
+      "process": {
+        "go_heap_bytes_before": 1062864,
+        "go_heap_bytes_after": 2222768,
+        "go_allocated_bytes": 1159904,
+        "go_gc_cycles": 0,
+        "go_gc_pause_ns": 0
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 63,
+        "actual_transactions": 63
+      }
+    },
+    {
+      "case_id": "payouts-groupcommit-t1.1-w1-r1",
+      "strategy": "groupcommit",
+      "workload": "payouts",
+      "theta": 1.1,
+      "workers": 1,
+      "repeat": 1,
+      "elapsed_ns": 990532100,
+      "requests": 50,
+      "successes": 50,
+      "requests_per_second": 50.47791989780038,
+      "successes_per_second": 50.47791989780038,
+      "latency_ns": {
+        "p50": 18713100,
+        "p95": 28031500,
+        "p99": 42362200,
+        "max": 42362200
+      },
+      "outcomes": {
+        "ok": 50
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "transactions": 50,
+        "transaction_ns": 846125900,
+        "lock_ns": 42787900,
+        "deadlocks": 0,
+        "group_batches": 50,
+        "group_requests": 50,
+        "group_queue_ns": 261430500,
+        "group_commit_ns": 93974800,
+        "pool_acquisitions": 50,
+        "pool_acquisition_ns": 403300,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 720896,
+        "relation_bytes_after": 909312
+      },
+      "process": {
+        "go_heap_bytes_before": 1095224,
+        "go_heap_bytes_after": 2554864,
+        "go_allocated_bytes": 1459640,
+        "go_gc_cycles": 0,
+        "go_gc_pause_ns": 0
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 63,
+        "actual_transactions": 63
+      }
+    },
+    {
+      "case_id": "payouts-groupcommit-t1.1-w1-r2",
+      "strategy": "groupcommit",
+      "workload": "payouts",
+      "theta": 1.1,
+      "workers": 1,
+      "repeat": 2,
+      "elapsed_ns": 853903600,
+      "requests": 50,
+      "successes": 50,
+      "requests_per_second": 58.55461904599067,
+      "successes_per_second": 58.55461904599067,
+      "latency_ns": {
+        "p50": 16222600,
+        "p95": 24773500,
+        "p99": 27691100,
+        "max": 27691100
+      },
+      "outcomes": {
+        "ok": 50
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "transactions": 50,
+        "transaction_ns": 703546700,
+        "lock_ns": 33644200,
+        "deadlocks": 0,
+        "group_batches": 50,
+        "group_requests": 50,
+        "group_queue_ns": 253594500,
+        "group_commit_ns": 62795700,
+        "pool_acquisitions": 50,
+        "pool_acquisition_ns": 0,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 720896,
+        "relation_bytes_after": 909312
+      },
+      "process": {
+        "go_heap_bytes_before": 1096856,
+        "go_heap_bytes_after": 2556656,
+        "go_allocated_bytes": 1459800,
+        "go_gc_cycles": 0,
+        "go_gc_pause_ns": 0
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 63,
+        "actual_transactions": 63
+      }
+    },
+    {
+      "case_id": "payouts-splitting-t1.1-w1-r1",
+      "strategy": "splitting",
+      "workload": "payouts",
+      "theta": 1.1,
+      "workers": 1,
+      "repeat": 1,
+      "elapsed_ns": 746025800,
+      "requests": 50,
+      "successes": 50,
+      "requests_per_second": 67.0218107738365,
+      "successes_per_second": 67.0218107738365,
+      "latency_ns": {
+        "p50": 12619700,
+        "p95": 20817300,
+        "p99": 68764300,
+        "max": 68764300
+      },
+      "outcomes": {
+        "ok": 50
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "transactions": 50,
+        "transaction_ns": 730235100,
+        "lock_ns": 38462200,
+        "deadlocks": 0,
+        "pool_acquisitions": 50,
+        "pool_acquisition_ns": 0,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 704512,
+        "relation_bytes_after": 892928
+      },
+      "process": {
+        "go_heap_bytes_before": 1055576,
+        "go_heap_bytes_after": 2391512,
+        "go_allocated_bytes": 1335936,
+        "go_gc_cycles": 0,
+        "go_gc_pause_ns": 0
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 63,
+        "actual_transactions": 63
+      }
+    },
+    {
+      "case_id": "payouts-splitting-t1.1-w1-r2",
+      "strategy": "splitting",
+      "workload": "payouts",
+      "theta": 1.1,
+      "workers": 1,
+      "repeat": 2,
+      "elapsed_ns": 1122739100,
+      "requests": 50,
+      "successes": 50,
+      "requests_per_second": 44.53394381651089,
+      "successes_per_second": 44.53394381651089,
+      "latency_ns": {
+        "p50": 20766900,
+        "p95": 35842700,
+        "p99": 83170000,
+        "max": 83170000
+      },
+      "outcomes": {
+        "ok": 50
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "transactions": 50,
+        "transaction_ns": 1108210900,
+        "lock_ns": 59124100,
+        "deadlocks": 0,
+        "pool_acquisitions": 50,
+        "pool_acquisition_ns": 0,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 704512,
+        "relation_bytes_after": 892928
+      },
+      "process": {
+        "go_heap_bytes_before": 1056056,
+        "go_heap_bytes_after": 2390824,
+        "go_allocated_bytes": 1334768,
+        "go_gc_cycles": 0,
+        "go_gc_pause_ns": 0
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 63,
+        "actual_transactions": 63
+      }
+    },
+    {
+      "case_id": "payouts-broken-t1.1-w1-r1",
+      "strategy": "broken",
+      "workload": "payouts",
+      "theta": 1.1,
+      "workers": 1,
+      "repeat": 1,
+      "elapsed_ns": 352915900,
+      "requests": 50,
+      "successes": 50,
+      "requests_per_second": 141.67681308776397,
+      "successes_per_second": 141.67681308776397,
+      "latency_ns": {
+        "p50": 5639400,
+        "p95": 13286400,
+        "p99": 34388600,
+        "max": 34388600
+      },
+      "outcomes": {
+        "ok": 50
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "pool_acquisitions": 50,
+        "pool_acquisition_ns": 0,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 81920,
+        "relation_bytes_after": 81920
+      },
+      "process": {
+        "go_heap_bytes_before": 1119032,
+        "go_heap_bytes_after": 1363640,
+        "go_allocated_bytes": 244608,
+        "go_gc_cycles": 0,
+        "go_gc_pause_ns": 0
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 62,
+        "actual_transactions": 62
+      }
+    },
+    {
+      "case_id": "payouts-broken-t1.1-w1-r2",
+      "strategy": "broken",
+      "workload": "payouts",
+      "theta": 1.1,
+      "workers": 1,
+      "repeat": 2,
+      "elapsed_ns": 228498400,
+      "requests": 50,
+      "successes": 50,
+      "requests_per_second": 218.81991296219144,
+      "successes_per_second": 218.81991296219144,
+      "latency_ns": {
+        "p50": 4219800,
+        "p95": 8390700,
+        "p99": 13919500,
+        "max": 13919500
+      },
+      "outcomes": {
+        "ok": 50
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "pool_acquisitions": 50,
+        "pool_acquisition_ns": 1604800,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 81920,
+        "relation_bytes_after": 81920
+      },
+      "process": {
+        "go_heap_bytes_before": 1113496,
+        "go_heap_bytes_after": 1358472,
+        "go_allocated_bytes": 244976,
+        "go_gc_cycles": 0,
+        "go_gc_pause_ns": 0
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 62,
+        "actual_transactions": 62
+      }
+    },
+    {
+      "case_id": "payouts-rowlock-t1.1-w8-r1",
+      "strategy": "rowlock",
+      "workload": "payouts",
+      "theta": 1.1,
+      "workers": 8,
+      "repeat": 1,
+      "elapsed_ns": 916218700,
+      "requests": 50,
+      "successes": 50,
+      "requests_per_second": 54.572123446072425,
+      "successes_per_second": 54.572123446072425,
+      "latency_ns": {
+        "p50": 97564600,
+        "p95": 307175700,
+        "p99": 327726900,
+        "max": 327726900
+      },
+      "outcomes": {
+        "ok": 50
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "transactions": 50,
+        "transaction_ns": 5934132600,
+        "lock_ns": 3488058100,
+        "deadlocks": 0,
+        "pool_acquisitions": 50,
+        "pool_acquisition_ns": 0,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 704512,
+        "relation_bytes_after": 1204224
+      },
+      "process": {
+        "go_heap_bytes_before": 1702424,
+        "go_heap_bytes_after": 1865632,
+        "go_allocated_bytes": 1220544,
+        "go_gc_cycles": 1,
+        "go_gc_pause_ns": 35257000
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 63,
+        "actual_transactions": 63
+      }
+    },
+    {
+      "case_id": "payouts-rowlock-t1.1-w8-r2",
+      "strategy": "rowlock",
+      "workload": "payouts",
+      "theta": 1.1,
+      "workers": 8,
+      "repeat": 2,
+      "elapsed_ns": 585011400,
+      "requests": 50,
+      "successes": 50,
+      "requests_per_second": 85.46841993164578,
+      "successes_per_second": 85.46841993164578,
+      "latency_ns": {
+        "p50": 57372300,
+        "p95": 202047900,
+        "p99": 238568600,
+        "max": 238568600
+      },
+      "outcomes": {
+        "ok": 50
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "transactions": 50,
+        "transaction_ns": 4089775000,
+        "lock_ns": 2629023200,
+        "deadlocks": 0,
+        "pool_acquisitions": 50,
+        "pool_acquisition_ns": 0,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 704512,
+        "relation_bytes_after": 1171456
+      },
+      "process": {
+        "go_heap_bytes_before": 1708088,
+        "go_heap_bytes_after": 1925288,
+        "go_allocated_bytes": 1195232,
+        "go_gc_cycles": 1,
+        "go_gc_pause_ns": 2146000
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 63,
+        "actual_transactions": 63
+      }
+    },
+    {
+      "case_id": "payouts-serializable-t1.1-w8-r1",
+      "strategy": "serializable",
+      "workload": "payouts",
+      "theta": 1.1,
+      "workers": 8,
+      "repeat": 1,
+      "elapsed_ns": 323213500,
+      "requests": 50,
+      "successes": 44,
+      "requests_per_second": 154.69650865449617,
+      "successes_per_second": 136.13292761595665,
+      "latency_ns": {
+        "p50": 21958000,
+        "p95": 129617000,
+        "p99": 157378600,
+        "max": 157378600
+      },
+      "outcomes": {
+        "busy": 6,
+        "ok": 44
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "transactions": 116,
+        "transaction_ns": 1791764900,
+        "lock_ns": 0,
+        "serialization_retries": 66,
+        "deadlocks": 0,
+        "deadlock_retries": 0,
+        "retry_exhausted": 6,
+        "pool_acquisitions": 116,
+        "pool_acquisition_ns": 0,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 704512,
+        "relation_bytes_after": 1261568
+      },
+      "process": {
+        "go_heap_bytes_before": 1708480,
+        "go_heap_bytes_after": 1998768,
+        "go_allocated_bytes": 1954752,
+        "go_gc_cycles": 2,
+        "go_gc_pause_ns": 0
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 57,
+        "actual_transactions": 57
+      }
+    },
+    {
+      "case_id": "payouts-serializable-t1.1-w8-r2",
+      "strategy": "serializable",
+      "workload": "payouts",
+      "theta": 1.1,
+      "workers": 8,
+      "repeat": 2,
+      "elapsed_ns": 759598500,
+      "requests": 50,
+      "successes": 44,
+      "requests_per_second": 65.82424794151122,
+      "successes_per_second": 57.925338188529864,
+      "latency_ns": {
+        "p50": 64128400,
+        "p95": 328839800,
+        "p99": 349007800,
+        "max": 349007800
+      },
+      "outcomes": {
+        "busy": 6,
+        "ok": 44
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "transactions": 126,
+        "transaction_ns": 4719171500,
+        "lock_ns": 0,
+        "serialization_retries": 76,
+        "deadlocks": 0,
+        "deadlock_retries": 0,
+        "retry_exhausted": 6,
+        "pool_acquisitions": 126,
+        "pool_acquisition_ns": 0,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 704512,
+        "relation_bytes_after": 1417216
+      },
+      "process": {
+        "go_heap_bytes_before": 1704672,
+        "go_heap_bytes_after": 1933232,
+        "go_allocated_bytes": 2156808,
+        "go_gc_cycles": 2,
+        "go_gc_pause_ns": 3469500
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 57,
+        "actual_transactions": 57
+      }
+    },
+    {
+      "case_id": "payouts-groupcommit-t1.1-w8-r1",
+      "strategy": "groupcommit",
+      "workload": "payouts",
+      "theta": 1.1,
+      "workers": 8,
+      "repeat": 1,
+      "elapsed_ns": 908062800,
+      "requests": 50,
+      "successes": 50,
+      "requests_per_second": 55.062271023545954,
+      "successes_per_second": 55.062271023545954,
+      "latency_ns": {
+        "p50": 141545100,
+        "p95": 202601200,
+        "p99": 218158300,
+        "max": 218158300
+      },
+      "outcomes": {
+        "ok": 50
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "transactions": 29,
+        "transaction_ns": 2415392200,
+        "lock_ns": 123483800,
+        "deadlocks": 0,
+        "group_batches": 29,
+        "group_requests": 50,
+        "group_queue_ns": 3316036600,
+        "group_commit_ns": 156513500,
+        "pool_acquisitions": 29,
+        "pool_acquisition_ns": 727600,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 720896,
+        "relation_bytes_after": 1081344
+      },
+      "process": {
+        "go_heap_bytes_before": 1391184,
+        "go_heap_bytes_after": 1441592,
+        "go_allocated_bytes": 1379080,
+        "go_gc_cycles": 1,
+        "go_gc_pause_ns": 1517800
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 63,
+        "actual_transactions": 63
+      }
+    },
+    {
+      "case_id": "payouts-groupcommit-t1.1-w8-r2",
+      "strategy": "groupcommit",
+      "workload": "payouts",
+      "theta": 1.1,
+      "workers": 8,
+      "repeat": 2,
+      "elapsed_ns": 535461500,
+      "requests": 50,
+      "successes": 50,
+      "requests_per_second": 93.37739501346034,
+      "successes_per_second": 93.37739501346034,
+      "latency_ns": {
+        "p50": 71701100,
+        "p95": 118342200,
+        "p99": 163296300,
+        "max": 163296300
+      },
+      "outcomes": {
+        "ok": 50
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "transactions": 28,
+        "transaction_ns": 1318611300,
+        "lock_ns": 66776000,
+        "deadlocks": 0,
+        "group_batches": 28,
+        "group_requests": 50,
+        "group_queue_ns": 1848025400,
+        "group_commit_ns": 65494000,
+        "pool_acquisitions": 28,
+        "pool_acquisition_ns": 0,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 720896,
+        "relation_bytes_after": 1073152
+      },
+      "process": {
+        "go_heap_bytes_before": 1399648,
+        "go_heap_bytes_after": 2763224,
+        "go_allocated_bytes": 1363576,
+        "go_gc_cycles": 0,
+        "go_gc_pause_ns": 0
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 63,
+        "actual_transactions": 63
+      }
+    },
+    {
+      "case_id": "payouts-splitting-t1.1-w8-r1",
+      "strategy": "splitting",
+      "workload": "payouts",
+      "theta": 1.1,
+      "workers": 8,
+      "repeat": 1,
+      "elapsed_ns": 701787900,
+      "requests": 50,
+      "successes": 50,
+      "requests_per_second": 71.24659744062272,
+      "successes_per_second": 71.24659744062272,
+      "latency_ns": {
+        "p50": 50528300,
+        "p95": 226804500,
+        "p99": 255264100,
+        "max": 255264100
+      },
+      "outcomes": {
+        "ok": 50
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "transactions": 50,
+        "transaction_ns": 4346421400,
+        "lock_ns": 2687461100,
+        "deadlocks": 0,
+        "pool_acquisitions": 50,
+        "pool_acquisition_ns": 803400,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 704512,
+        "relation_bytes_after": 1163264
+      },
+      "process": {
+        "go_heap_bytes_before": 1723328,
+        "go_heap_bytes_after": 2310240,
+        "go_allocated_bytes": 1351808,
+        "go_gc_cycles": 1,
+        "go_gc_pause_ns": 0
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 63,
+        "actual_transactions": 63
+      }
+    },
+    {
+      "case_id": "payouts-splitting-t1.1-w8-r2",
+      "strategy": "splitting",
+      "workload": "payouts",
+      "theta": 1.1,
+      "workers": 8,
+      "repeat": 2,
+      "elapsed_ns": 693091400,
+      "requests": 50,
+      "successes": 50,
+      "requests_per_second": 72.14055750799966,
+      "successes_per_second": 72.14055750799966,
+      "latency_ns": {
+        "p50": 74576200,
+        "p95": 222645300,
+        "p99": 242278500,
+        "max": 242278500
+      },
+      "outcomes": {
+        "ok": 50
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "transactions": 50,
+        "transaction_ns": 4786823000,
+        "lock_ns": 2766644500,
+        "deadlocks": 0,
+        "pool_acquisitions": 50,
+        "pool_acquisition_ns": 0,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 704512,
+        "relation_bytes_after": 1155072
+      },
+      "process": {
+        "go_heap_bytes_before": 1724624,
+        "go_heap_bytes_after": 1877752,
+        "go_allocated_bytes": 1355080,
+        "go_gc_cycles": 2,
+        "go_gc_pause_ns": 0
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 63,
+        "actual_transactions": 63
+      }
+    },
+    {
+      "case_id": "payouts-broken-t1.1-w8-r1",
+      "strategy": "broken",
+      "workload": "payouts",
+      "theta": 1.1,
+      "workers": 8,
+      "repeat": 1,
+      "elapsed_ns": 102289700,
+      "requests": 50,
+      "successes": 50,
+      "requests_per_second": 488.8077685241036,
+      "successes_per_second": 488.8077685241036,
+      "latency_ns": {
+        "p50": 10863900,
+        "p95": 29601600,
+        "p99": 64325200,
+        "max": 64325200
+      },
+      "outcomes": {
+        "ok": 50
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "pool_acquisitions": 50,
+        "pool_acquisition_ns": 0,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 81920,
+        "relation_bytes_after": 81920
+      },
+      "process": {
+        "go_heap_bytes_before": 1645816,
+        "go_heap_bytes_after": 1899984,
+        "go_allocated_bytes": 254168,
+        "go_gc_cycles": 0,
+        "go_gc_pause_ns": 0
+      },
+      "correctness": {
+        "ok": false,
+        "reconciliation_findings": 8,
+        "reference_mismatches": 8,
+        "expected_transactions": 62,
+        "actual_transactions": 62,
+        "issues": [
+          "reconciliation: merchant.0 expected 4957 posted, observed 5731",
+          "reconciliation: merchant.2 expected 5923 posted, observed 6093",
+          "reconciliation: merchant.3 expected 6052 posted, observed 6165",
+          "reconciliation: wallet.0 expected 6438 posted, observed 6384",
+          "reconciliation: wallet.10 expected 6567 posted, observed 6516",
+          "reconciliation: wallet.2 expected 6757 posted, observed 6742",
+          "reconciliation: wallet.4 expected 6664 posted, observed 6513",
+          "reconciliation: wallet.7 expected 6608 posted, observed 6527",
+          "merchant.0 reference posted/reserved 4957/0, observed 5731/0",
+          "merchant.2 reference posted/reserved 5923/0, observed 6093/0",
+          "merchant.3 reference posted/reserved 6052/0, observed 6165/0",
+          "wallet.0 reference posted/reserved 6438/0, observed 6384/0",
+          "wallet.10 reference posted/reserved 6567/0, observed 6516/0",
+          "wallet.2 reference posted/reserved 6757/0, observed 6742/0",
+          "wallet.4 reference posted/reserved 6664/0, observed 6513/0",
+          "wallet.7 reference posted/reserved 6608/0, observed 6527/0"
+        ]
+      }
+    },
+    {
+      "case_id": "payouts-broken-t1.1-w8-r2",
+      "strategy": "broken",
+      "workload": "payouts",
+      "theta": 1.1,
+      "workers": 8,
+      "repeat": 2,
+      "elapsed_ns": 96521800,
+      "requests": 50,
+      "successes": 50,
+      "requests_per_second": 518.0176913401946,
+      "successes_per_second": 518.0176913401946,
+      "latency_ns": {
+        "p50": 12260200,
+        "p95": 22807000,
+        "p99": 38256900,
+        "max": 38256900
+      },
+      "outcomes": {
+        "ok": 50
+      },
+      "operations": {
+        "transfer": 50
+      },
+      "db": {
+        "pool_acquisitions": 50,
+        "pool_acquisition_ns": 0,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 81920,
+        "relation_bytes_after": 81920
+      },
+      "process": {
+        "go_heap_bytes_before": 1645256,
+        "go_heap_bytes_after": 1899488,
+        "go_allocated_bytes": 254232,
+        "go_gc_cycles": 0,
+        "go_gc_pause_ns": 0
+      },
+      "correctness": {
+        "ok": false,
+        "reconciliation_findings": 12,
+        "reference_mismatches": 12,
+        "expected_transactions": 62,
+        "actual_transactions": 62,
+        "issues": [
+          "reconciliation: merchant.0 expected 4957 posted, observed 5615",
+          "reconciliation: merchant.1 expected 5962 posted, observed 5987",
+          "reconciliation: merchant.2 expected 5923 posted, observed 6050",
+          "reconciliation: merchant.3 expected 6052 posted, observed 6101",
+          "reconciliation: wallet.0 expected 6438 posted, observed 6389",
+          "reconciliation: wallet.1 expected 6566 posted, observed 6522",
+          "reconciliation: wallet.11 expected 6540 posted, observed 6508",
+          "reconciliation: wallet.2 expected 6757 posted, observed 6742",
+          "reconciliation: wallet.3 expected 6723 posted, observed 6641",
+          "reconciliation: wallet.4 expected 6664 posted, observed 6589",
+          "reconciliation: wallet.6 expected 6608 posted, observed 6576",
+          "reconciliation: wallet.7 expected 6608 posted, observed 6577",
+          "merchant.0 reference posted/reserved 4957/0, observed 5615/0",
+          "merchant.1 reference posted/reserved 5962/0, observed 5987/0",
+          "merchant.2 reference posted/reserved 5923/0, observed 6050/0",
+          "merchant.3 reference posted/reserved 6052/0, observed 6101/0",
+          "wallet.0 reference posted/reserved 6438/0, observed 6389/0",
+          "wallet.1 reference posted/reserved 6566/0, observed 6522/0",
+          "wallet.11 reference posted/reserved 6540/0, observed 6508/0",
+          "wallet.2 reference posted/reserved 6757/0, observed 6742/0"
+        ]
+      }
+    },
+    {
+      "case_id": "mixed-rowlock-t1.1-w1-r1",
+      "strategy": "rowlock",
+      "workload": "mixed",
+      "theta": 1.1,
+      "workers": 1,
+      "repeat": 1,
+      "elapsed_ns": 904027400,
+      "requests": 62,
+      "successes": 62,
+      "requests_per_second": 68.5819920944874,
+      "successes_per_second": 68.5819920944874,
+      "latency_ns": {
+        "p50": 14296800,
+        "p95": 22385200,
+        "p99": 31149700,
+        "max": 31149700
+      },
+      "outcomes": {
+        "ok": 62
+      },
+      "operations": {
+        "deposit": 12,
+        "journal": 6,
+        "pending": 5,
+        "post": 3,
+        "reversal": 1,
+        "transfer": 28,
+        "void": 2,
+        "withdrawal": 5
+      },
+      "db": {
+        "transactions": 62,
+        "transaction_ns": 864092000,
+        "lock_ns": 63444600,
+        "deadlocks": 0,
+        "pool_acquisitions": 62,
+        "pool_acquisition_ns": 0,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 729088,
+        "relation_bytes_after": 901120
+      },
+      "process": {
+        "go_heap_bytes_before": 1085960,
+        "go_heap_bytes_after": 2355464,
+        "go_allocated_bytes": 1269504,
+        "go_gc_cycles": 0,
+        "go_gc_pause_ns": 0
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 60,
+        "actual_transactions": 60
+      }
+    },
+    {
+      "case_id": "mixed-rowlock-t1.1-w1-r2",
+      "strategy": "rowlock",
+      "workload": "mixed",
+      "theta": 1.1,
+      "workers": 1,
+      "repeat": 2,
+      "elapsed_ns": 852208000,
+      "requests": 62,
+      "successes": 62,
+      "requests_per_second": 72.75219195313821,
+      "successes_per_second": 72.75219195313821,
+      "latency_ns": {
+        "p50": 13641800,
+        "p95": 18802200,
+        "p99": 41780300,
+        "max": 41780300
+      },
+      "outcomes": {
+        "ok": 62
+      },
+      "operations": {
+        "deposit": 12,
+        "journal": 6,
+        "pending": 5,
+        "post": 3,
+        "reversal": 1,
+        "transfer": 28,
+        "void": 2,
+        "withdrawal": 5
+      },
+      "db": {
+        "transactions": 62,
+        "transaction_ns": 823758800,
+        "lock_ns": 64047500,
+        "deadlocks": 0,
+        "pool_acquisitions": 62,
+        "pool_acquisition_ns": 0,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 729088,
+        "relation_bytes_after": 901120
+      },
+      "process": {
+        "go_heap_bytes_before": 1111144,
+        "go_heap_bytes_after": 2373336,
+        "go_allocated_bytes": 1262192,
+        "go_gc_cycles": 0,
+        "go_gc_pause_ns": 0
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 60,
+        "actual_transactions": 60
+      }
+    },
+    {
+      "case_id": "mixed-serializable-t1.1-w1-r1",
+      "strategy": "serializable",
+      "workload": "mixed",
+      "theta": 1.1,
+      "workers": 1,
+      "repeat": 1,
+      "elapsed_ns": 718352800,
+      "requests": 62,
+      "successes": 62,
+      "requests_per_second": 86.30856593027826,
+      "successes_per_second": 86.30856593027826,
+      "latency_ns": {
+        "p50": 11934700,
+        "p95": 16797600,
+        "p99": 21617200,
+        "max": 21617200
+      },
+      "outcomes": {
+        "ok": 62
+      },
+      "operations": {
+        "deposit": 12,
+        "journal": 6,
+        "pending": 5,
+        "post": 3,
+        "reversal": 1,
+        "transfer": 28,
+        "void": 2,
+        "withdrawal": 5
+      },
+      "db": {
+        "transactions": 62,
+        "transaction_ns": 700052900,
+        "lock_ns": 2714000,
+        "serialization_retries": 0,
+        "deadlocks": 0,
+        "deadlock_retries": 0,
+        "retry_exhausted": 0,
+        "pool_acquisitions": 62,
+        "pool_acquisition_ns": 0,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 729088,
+        "relation_bytes_after": 901120
+      },
+      "process": {
+        "go_heap_bytes_before": 1103664,
+        "go_heap_bytes_after": 2362992,
+        "go_allocated_bytes": 1259328,
+        "go_gc_cycles": 0,
+        "go_gc_pause_ns": 0
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 60,
+        "actual_transactions": 60
+      }
+    },
+    {
+      "case_id": "mixed-serializable-t1.1-w1-r2",
+      "strategy": "serializable",
+      "workload": "mixed",
+      "theta": 1.1,
+      "workers": 1,
+      "repeat": 2,
+      "elapsed_ns": 888538600,
+      "requests": 62,
+      "successes": 62,
+      "requests_per_second": 69.77749756735386,
+      "successes_per_second": 69.77749756735386,
+      "latency_ns": {
+        "p50": 14534400,
+        "p95": 20080500,
+        "p99": 23294100,
+        "max": 23294100
+      },
+      "outcomes": {
+        "ok": 62
+      },
+      "operations": {
+        "deposit": 12,
+        "journal": 6,
+        "pending": 5,
+        "post": 3,
+        "reversal": 1,
+        "transfer": 28,
+        "void": 2,
+        "withdrawal": 5
+      },
+      "db": {
+        "transactions": 62,
+        "transaction_ns": 853350100,
+        "lock_ns": 10889700,
+        "serialization_retries": 0,
+        "deadlocks": 0,
+        "deadlock_retries": 0,
+        "retry_exhausted": 0,
+        "pool_acquisitions": 62,
+        "pool_acquisition_ns": 0,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 729088,
+        "relation_bytes_after": 901120
+      },
+      "process": {
+        "go_heap_bytes_before": 1104560,
+        "go_heap_bytes_after": 2362368,
+        "go_allocated_bytes": 1257808,
+        "go_gc_cycles": 0,
+        "go_gc_pause_ns": 0
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 60,
+        "actual_transactions": 60
+      }
+    },
+    {
+      "case_id": "mixed-groupcommit-t1.1-w1-r1",
+      "strategy": "groupcommit",
+      "workload": "mixed",
+      "theta": 1.1,
+      "workers": 1,
+      "repeat": 1,
+      "elapsed_ns": 1250866200,
+      "requests": 62,
+      "successes": 62,
+      "requests_per_second": 49.56565298510744,
+      "successes_per_second": 49.56565298510744,
+      "latency_ns": {
+        "p50": 20431500,
+        "p95": 25325600,
+        "p99": 43773800,
+        "max": 43773800
+      },
+      "outcomes": {
+        "ok": 62
+      },
+      "operations": {
+        "deposit": 12,
+        "journal": 6,
+        "pending": 5,
+        "post": 3,
+        "reversal": 1,
+        "transfer": 28,
+        "void": 2,
+        "withdrawal": 5
+      },
+      "db": {
+        "transactions": 62,
+        "transaction_ns": 1042042600,
+        "lock_ns": 55988100,
+        "deadlocks": 0,
+        "group_batches": 62,
+        "group_requests": 62,
+        "group_queue_ns": 339905900,
+        "group_commit_ns": 129130200,
+        "pool_acquisitions": 62,
+        "pool_acquisition_ns": 0,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 745472,
+        "relation_bytes_after": 917504
+      },
+      "process": {
+        "go_heap_bytes_before": 1130992,
+        "go_heap_bytes_after": 2748792,
+        "go_allocated_bytes": 1617800,
+        "go_gc_cycles": 0,
+        "go_gc_pause_ns": 0
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 60,
+        "actual_transactions": 60
+      }
+    },
+    {
+      "case_id": "mixed-groupcommit-t1.1-w1-r2",
+      "strategy": "groupcommit",
+      "workload": "mixed",
+      "theta": 1.1,
+      "workers": 1,
+      "repeat": 2,
+      "elapsed_ns": 1182998300,
+      "requests": 62,
+      "successes": 62,
+      "requests_per_second": 52.40920464551809,
+      "successes_per_second": 52.40920464551809,
+      "latency_ns": {
+        "p50": 19007600,
+        "p95": 24956200,
+        "p99": 30973800,
+        "max": 30973800
+      },
+      "outcomes": {
+        "ok": 62
+      },
+      "operations": {
+        "deposit": 12,
+        "journal": 6,
+        "pending": 5,
+        "post": 3,
+        "reversal": 1,
+        "transfer": 28,
+        "void": 2,
+        "withdrawal": 5
+      },
+      "db": {
+        "transactions": 62,
+        "transaction_ns": 987064500,
+        "lock_ns": 73148000,
+        "deadlocks": 0,
+        "group_batches": 62,
+        "group_requests": 62,
+        "group_queue_ns": 311894100,
+        "group_commit_ns": 94496300,
+        "pool_acquisitions": 62,
+        "pool_acquisition_ns": 0,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 745472,
+        "relation_bytes_after": 917504
+      },
+      "process": {
+        "go_heap_bytes_before": 1137168,
+        "go_heap_bytes_after": 2754952,
+        "go_allocated_bytes": 1617784,
+        "go_gc_cycles": 0,
+        "go_gc_pause_ns": 0
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 60,
+        "actual_transactions": 60
+      }
+    },
+    {
+      "case_id": "mixed-splitting-t1.1-w1-r1",
+      "strategy": "splitting",
+      "workload": "mixed",
+      "theta": 1.1,
+      "workers": 1,
+      "repeat": 1,
+      "elapsed_ns": 962883400,
+      "requests": 62,
+      "successes": 62,
+      "requests_per_second": 64.38993547920757,
+      "successes_per_second": 64.38993547920757,
+      "latency_ns": {
+        "p50": 16541400,
+        "p95": 20665600,
+        "p99": 26097200,
+        "max": 26097200
+      },
+      "outcomes": {
+        "ok": 62
+      },
+      "operations": {
+        "deposit": 12,
+        "journal": 6,
+        "pending": 5,
+        "post": 3,
+        "reversal": 1,
+        "transfer": 28,
+        "void": 2,
+        "withdrawal": 5
+      },
+      "db": {
+        "transactions": 62,
+        "transaction_ns": 934483100,
+        "lock_ns": 73281200,
+        "deadlocks": 0,
+        "pool_acquisitions": 62,
+        "pool_acquisition_ns": 0,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 729088,
+        "relation_bytes_after": 901120
+      },
+      "process": {
+        "go_heap_bytes_before": 1089664,
+        "go_heap_bytes_after": 2478312,
+        "go_allocated_bytes": 1388648,
+        "go_gc_cycles": 0,
+        "go_gc_pause_ns": 0
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 60,
+        "actual_transactions": 60
+      }
+    },
+    {
+      "case_id": "mixed-splitting-t1.1-w1-r2",
+      "strategy": "splitting",
+      "workload": "mixed",
+      "theta": 1.1,
+      "workers": 1,
+      "repeat": 2,
+      "elapsed_ns": 908386900,
+      "requests": 62,
+      "successes": 62,
+      "requests_per_second": 68.25285569397798,
+      "successes_per_second": 68.25285569397798,
+      "latency_ns": {
+        "p50": 15032300,
+        "p95": 19722200,
+        "p99": 42849700,
+        "max": 42849700
+      },
+      "outcomes": {
+        "ok": 62
+      },
+      "operations": {
+        "deposit": 12,
+        "journal": 6,
+        "pending": 5,
+        "post": 3,
+        "reversal": 1,
+        "transfer": 28,
+        "void": 2,
+        "withdrawal": 5
+      },
+      "db": {
+        "transactions": 62,
+        "transaction_ns": 882679700,
+        "lock_ns": 65772000,
+        "deadlocks": 0,
+        "pool_acquisitions": 62,
+        "pool_acquisition_ns": 0,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 729088,
+        "relation_bytes_after": 901120
+      },
+      "process": {
+        "go_heap_bytes_before": 1090552,
+        "go_heap_bytes_after": 2479392,
+        "go_allocated_bytes": 1388840,
+        "go_gc_cycles": 0,
+        "go_gc_pause_ns": 0
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 60,
+        "actual_transactions": 60
+      }
+    },
+    {
+      "case_id": "mixed-rowlock-t1.1-w8-r1",
+      "strategy": "rowlock",
+      "workload": "mixed",
+      "theta": 1.1,
+      "workers": 8,
+      "repeat": 1,
+      "elapsed_ns": 657799400,
+      "requests": 62,
+      "successes": 62,
+      "requests_per_second": 94.25365848615854,
+      "successes_per_second": 94.25365848615854,
+      "latency_ns": {
+        "p50": 50219800,
+        "p95": 145913700,
+        "p99": 195866200,
+        "max": 195866200
+      },
+      "outcomes": {
+        "ok": 62
+      },
+      "operations": {
+        "deposit": 12,
+        "journal": 6,
+        "pending": 5,
+        "post": 3,
+        "reversal": 1,
+        "transfer": 28,
+        "void": 2,
+        "withdrawal": 5
+      },
+      "db": {
+        "transactions": 62,
+        "transaction_ns": 4023558600,
+        "lock_ns": 2074875900,
+        "deadlocks": 0,
+        "pool_acquisitions": 62,
+        "pool_acquisition_ns": 0,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 729088,
+        "relation_bytes_after": 1196032
+      },
+      "process": {
+        "go_heap_bytes_before": 1739264,
+        "go_heap_bytes_after": 2594704,
+        "go_allocated_bytes": 1355272,
+        "go_gc_cycles": 1,
+        "go_gc_pause_ns": 0
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 60,
+        "actual_transactions": 60
+      }
+    },
+    {
+      "case_id": "mixed-rowlock-t1.1-w8-r2",
+      "strategy": "rowlock",
+      "workload": "mixed",
+      "theta": 1.1,
+      "workers": 8,
+      "repeat": 2,
+      "elapsed_ns": 713653500,
+      "requests": 62,
+      "successes": 62,
+      "requests_per_second": 86.87689473953395,
+      "successes_per_second": 86.87689473953395,
+      "latency_ns": {
+        "p50": 48933000,
+        "p95": 178333800,
+        "p99": 245844600,
+        "max": 245844600
+      },
+      "outcomes": {
+        "ok": 62
+      },
+      "operations": {
+        "deposit": 12,
+        "journal": 6,
+        "pending": 5,
+        "post": 3,
+        "reversal": 1,
+        "transfer": 28,
+        "void": 2,
+        "withdrawal": 5
+      },
+      "db": {
+        "transactions": 62,
+        "transaction_ns": 4464985500,
+        "lock_ns": 2467538900,
+        "deadlocks": 0,
+        "pool_acquisitions": 62,
+        "pool_acquisition_ns": 3400100,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 729088,
+        "relation_bytes_after": 1171456
+      },
+      "process": {
+        "go_heap_bytes_before": 1743536,
+        "go_heap_bytes_after": 2457856,
+        "go_allocated_bytes": 1370448,
+        "go_gc_cycles": 2,
+        "go_gc_pause_ns": 0
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 60,
+        "actual_transactions": 60
+      }
+    },
+    {
+      "case_id": "mixed-serializable-t1.1-w8-r1",
+      "strategy": "serializable",
+      "workload": "mixed",
+      "theta": 1.1,
+      "workers": 8,
+      "repeat": 1,
+      "elapsed_ns": 1364203100,
+      "requests": 58,
+      "successes": 36,
+      "requests_per_second": 42.515663540128294,
+      "successes_per_second": 26.3890325421486,
+      "latency_ns": {
+        "p50": 120149300,
+        "p95": 343241900,
+        "p99": 364138700,
+        "max": 364138700
+      },
+      "outcomes": {
+        "busy": 22,
+        "ok": 36
+      },
+      "operations": {
+        "deposit": 12,
+        "journal": 6,
+        "pending": 5,
+        "post": 3,
+        "transfer": 25,
+        "void": 2,
+        "withdrawal": 5
+      },
+      "db": {
+        "transactions": 202,
+        "transaction_ns": 8371573400,
+        "lock_ns": 184592500,
+        "serialization_retries": 144,
+        "deadlocks": 0,
+        "deadlock_retries": 0,
+        "retry_exhausted": 22,
+        "pool_acquisitions": 202,
+        "pool_acquisition_ns": 0,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 729088,
+        "relation_bytes_after": 1310720
+      },
+      "process": {
+        "go_heap_bytes_before": 1743680,
+        "go_heap_bytes_after": 1842192,
+        "go_allocated_bytes": 3338776,
+        "go_gc_cycles": 5,
+        "go_gc_pause_ns": 9599000
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 37,
+        "actual_transactions": 37
+      }
+    },
+    {
+      "case_id": "mixed-serializable-t1.1-w8-r2",
+      "strategy": "serializable",
+      "workload": "mixed",
+      "theta": 1.1,
+      "workers": 8,
+      "repeat": 2,
+      "elapsed_ns": 1025842000,
+      "requests": 62,
+      "successes": 57,
+      "requests_per_second": 60.438157143107816,
+      "successes_per_second": 55.564112212212024,
+      "latency_ns": {
+        "p50": 74239900,
+        "p95": 314841000,
+        "p99": 362675000,
+        "max": 362675000
+      },
+      "outcomes": {
+        "busy": 5,
+        "ok": 57
+      },
+      "operations": {
+        "deposit": 12,
+        "journal": 6,
+        "pending": 5,
+        "post": 3,
+        "reversal": 1,
+        "transfer": 28,
+        "void": 2,
+        "withdrawal": 5
+      },
+      "db": {
+        "transactions": 158,
+        "transaction_ns": 6654370700,
+        "lock_ns": 97300300,
+        "serialization_retries": 96,
+        "deadlocks": 0,
+        "deadlock_retries": 0,
+        "retry_exhausted": 5,
+        "pool_acquisitions": 158,
+        "pool_acquisition_ns": 1155700,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 729088,
+        "relation_bytes_after": 1245184
+      },
+      "process": {
+        "go_heap_bytes_before": 1736432,
+        "go_heap_bytes_after": 2143216,
+        "go_allocated_bytes": 2592160,
+        "go_gc_cycles": 3,
+        "go_gc_pause_ns": 6601700
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 55,
+        "actual_transactions": 55
+      }
+    },
+    {
+      "case_id": "mixed-groupcommit-t1.1-w8-r1",
+      "strategy": "groupcommit",
+      "workload": "mixed",
+      "theta": 1.1,
+      "workers": 8,
+      "repeat": 1,
+      "elapsed_ns": 1224986200,
+      "requests": 62,
+      "successes": 62,
+      "requests_per_second": 50.612815066814626,
+      "successes_per_second": 50.612815066814626,
+      "latency_ns": {
+        "p50": 105832600,
+        "p95": 361228000,
+        "p99": 564529100,
+        "max": 564529100
+      },
+      "outcomes": {
+        "ok": 62
+      },
+      "operations": {
+        "deposit": 12,
+        "journal": 6,
+        "pending": 5,
+        "post": 3,
+        "reversal": 1,
+        "transfer": 28,
+        "void": 2,
+        "withdrawal": 5
+      },
+      "db": {
+        "transactions": 35,
+        "transaction_ns": 3431993600,
+        "lock_ns": 95749600,
+        "deadlocks": 0,
+        "group_batches": 35,
+        "group_requests": 62,
+        "group_queue_ns": 5980019300,
+        "group_commit_ns": 107796400,
+        "pool_acquisitions": 35,
+        "pool_acquisition_ns": 0,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 745472,
+        "relation_bytes_after": 983040
+      },
+      "process": {
+        "go_heap_bytes_before": 1425672,
+        "go_heap_bytes_after": 1690520,
+        "go_allocated_bytes": 1535728,
+        "go_gc_cycles": 1,
+        "go_gc_pause_ns": 0
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 60,
+        "actual_transactions": 60
+      }
+    },
+    {
+      "case_id": "mixed-groupcommit-t1.1-w8-r2",
+      "strategy": "groupcommit",
+      "workload": "mixed",
+      "theta": 1.1,
+      "workers": 8,
+      "repeat": 2,
+      "elapsed_ns": 898893200,
+      "requests": 62,
+      "successes": 62,
+      "requests_per_second": 68.97371122620574,
+      "successes_per_second": 68.97371122620574,
+      "latency_ns": {
+        "p50": 106437300,
+        "p95": 148243100,
+        "p99": 179704900,
+        "max": 179704900
+      },
+      "outcomes": {
+        "ok": 62
+      },
+      "operations": {
+        "deposit": 12,
+        "journal": 6,
+        "pending": 5,
+        "post": 3,
+        "reversal": 1,
+        "transfer": 28,
+        "void": 2,
+        "withdrawal": 5
+      },
+      "db": {
+        "transactions": 33,
+        "transaction_ns": 2427879800,
+        "lock_ns": 77366000,
+        "deadlocks": 0,
+        "group_batches": 33,
+        "group_requests": 62,
+        "group_queue_ns": 4501126300,
+        "group_commit_ns": 80588900,
+        "pool_acquisitions": 33,
+        "pool_acquisition_ns": 0,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 745472,
+        "relation_bytes_after": 983040
+      },
+      "process": {
+        "go_heap_bytes_before": 1416392,
+        "go_heap_bytes_after": 1789936,
+        "go_allocated_bytes": 1536656,
+        "go_gc_cycles": 1,
+        "go_gc_pause_ns": 812900
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 60,
+        "actual_transactions": 60
+      }
+    },
+    {
+      "case_id": "mixed-splitting-t1.1-w8-r1",
+      "strategy": "splitting",
+      "workload": "mixed",
+      "theta": 1.1,
+      "workers": 8,
+      "repeat": 1,
+      "elapsed_ns": 613542800,
+      "requests": 62,
+      "successes": 62,
+      "requests_per_second": 101.05244491500837,
+      "successes_per_second": 101.05244491500837,
+      "latency_ns": {
+        "p50": 42820600,
+        "p95": 148690900,
+        "p99": 188922500,
+        "max": 188922500
+      },
+      "outcomes": {
+        "ok": 62
+      },
+      "operations": {
+        "deposit": 12,
+        "journal": 6,
+        "pending": 5,
+        "post": 3,
+        "reversal": 1,
+        "transfer": 28,
+        "void": 2,
+        "withdrawal": 5
+      },
+      "db": {
+        "transactions": 62,
+        "transaction_ns": 3546721900,
+        "lock_ns": 1599339200,
+        "deadlocks": 0,
+        "pool_acquisitions": 62,
+        "pool_acquisition_ns": 0,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 729088,
+        "relation_bytes_after": 1204224
+      },
+      "process": {
+        "go_heap_bytes_before": 1743736,
+        "go_heap_bytes_after": 2379704,
+        "go_allocated_bytes": 1466416,
+        "go_gc_cycles": 1,
+        "go_gc_pause_ns": 0
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 60,
+        "actual_transactions": 60
+      }
+    },
+    {
+      "case_id": "mixed-splitting-t1.1-w8-r2",
+      "strategy": "splitting",
+      "workload": "mixed",
+      "theta": 1.1,
+      "workers": 8,
+      "repeat": 2,
+      "elapsed_ns": 582706800,
+      "requests": 62,
+      "successes": 62,
+      "requests_per_second": 106.39999395922615,
+      "successes_per_second": 106.39999395922615,
+      "latency_ns": {
+        "p50": 46398800,
+        "p95": 141153400,
+        "p99": 176043000,
+        "max": 176043000
+      },
+      "outcomes": {
+        "ok": 62
+      },
+      "operations": {
+        "deposit": 12,
+        "journal": 6,
+        "pending": 5,
+        "post": 3,
+        "reversal": 1,
+        "transfer": 28,
+        "void": 2,
+        "withdrawal": 5
+      },
+      "db": {
+        "transactions": 62,
+        "transaction_ns": 3518870100,
+        "lock_ns": 1597005000,
+        "deadlocks": 0,
+        "pool_acquisitions": 62,
+        "pool_acquisition_ns": 708000,
+        "pool_empty_acquisitions": 0,
+        "pool_canceled_acquisitions": 0,
+        "relation_bytes_before": 729088,
+        "relation_bytes_after": 1318912
+      },
+      "process": {
+        "go_heap_bytes_before": 1745544,
+        "go_heap_bytes_after": 1858648,
+        "go_allocated_bytes": 1450136,
+        "go_gc_cycles": 2,
+        "go_gc_pause_ns": 524300
+      },
+      "correctness": {
+        "ok": true,
+        "reconciliation_findings": 0,
+        "reference_mismatches": 0,
+        "expected_transactions": 60,
+        "actual_transactions": 60
+      }
+    }
+  ]
+}

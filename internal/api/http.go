@@ -12,7 +12,9 @@ import (
 	"strings"
 	"time"
 
+	"ledger-engine/internal/audit"
 	"ledger-engine/internal/domain"
+	"ledger-engine/internal/reconcile"
 )
 
 // Store is the financial behavior shared by the HTTP handlers and storage
@@ -25,6 +27,9 @@ type Store interface {
 	History(context.Context, string, int) ([]domain.HistoryEntry, error)
 	Apply(context.Context, string, domain.Operation) (domain.Result, error)
 	Transfer(context.Context, string) (domain.Transfer, error)
+	Audit(context.Context, *int, int64, int) ([]audit.Event, error)
+	VerifyAudit(context.Context) (audit.Report, error)
+	Reconcile(context.Context, int) (reconcile.Report, error)
 }
 
 type Config struct {
@@ -32,6 +37,7 @@ type Config struct {
 	AdminToken     string
 	RequestTimeout time.Duration
 	Logger         *slog.Logger
+	Metrics        func() []Metric
 }
 
 type server struct {
@@ -53,11 +59,13 @@ func New(store Store, config Config) (http.Handler, error) {
 	}
 	mux := http.NewServeMux()
 	s.register(mux)
+	metrics := &httpMetrics{samples: make(map[requestMetric]requestSample), extra: config.Metrics}
+	mux.HandleFunc("GET /metrics", s.authorize(administrator, metrics.serve))
 	logger := config.Logger
 	if logger == nil {
 		logger = slog.Default()
 	}
-	return middleware(mux, logger, config.RequestTimeout), nil
+	return middleware(mux, logger, config.RequestTimeout, metrics), nil
 }
 
 func validToken(token string) bool {
@@ -155,7 +163,7 @@ func (w *statusWriter) Write(body []byte) (int, error) {
 	return w.ResponseWriter.Write(body)
 }
 
-func middleware(mux *http.ServeMux, logger *slog.Logger, timeout time.Duration) http.Handler {
+func middleware(mux *http.ServeMux, logger *slog.Logger, timeout time.Duration, metrics *httpMetrics) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		ctx, cancel := context.WithTimeout(r.Context(), timeout)
 		defer cancel()
@@ -173,8 +181,14 @@ func middleware(mux *http.ServeMux, logger *slog.Logger, timeout time.Duration) 
 			// ServeMux may use the caller's path as the pattern on a redirect.
 			route = ""
 		}
+		elapsed := time.Since(started)
+		status := response.code
+		if status == 0 {
+			status = http.StatusOK
+		}
+		metrics.observe(route, status, elapsed)
 		logger.Info("http request", "request_id", requestID, "route", route,
-			"status", response.code, "duration_ms", time.Since(started).Milliseconds())
+			"status", status, "duration_ms", elapsed.Milliseconds())
 	})
 }
 
