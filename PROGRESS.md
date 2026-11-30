@@ -27,7 +27,12 @@
 - Implemented core SQL posting, account and balance reads, history, deposits, withdrawals, transfers and compensating reversals.
 - `go test -v ./internal/storage/postgres -run '^TestOrdered' -count=1` passed both cases. In a synchronized 24-request spend against 100 minor units, 14 transfers of 7 units succeeded. The source retained 2 and the destination received 98. The second case verified history and failed posting rollback.
 
-## Phase 5 in progress
+## Phase 5 verified
 
-- Adding concurrent request replay and process-termination tests around database commit.
+- Persisted scoped idempotency hashes and outcomes in the same transaction as ledger effects. Added savepoint rollback and durable replay of business rejections.
+- `go test -count=1 -v ./internal/storage/postgres ./migrations` passed all enabled tests. Confirmed one posting across 20 concurrent duplicates, conflict on changed payload, replay of the original business rejection after funding, and exactly one posting outcome when subprocess termination occurred during execution, immediately before commit, or immediately after commit.
+
+## Phase 6 in progress
+
+- Implementing the REST service and API tests for the available operations. Pending, audit, and reconciliation operations will be wired as each storage component is implemented.
 - No benchmark measurements yet.

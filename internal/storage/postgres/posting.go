@@ -38,19 +38,17 @@ func (s *Store) Transfer(ctx context.Context, id string) (domain.Transfer, error
 	return scanTransfer(s.pool.QueryRow(ctx, "SELECT "+transferFields+" FROM transfers WHERE id = $1", id))
 }
 
-func (s *Store) Apply(ctx context.Context, _ string, op domain.Operation) (domain.Result, error) {
+func (s *Store) Apply(ctx context.Context, key string, op domain.Operation) (domain.Result, error) {
 	if err := op.Validate(); err != nil {
 		return domain.Result{}, err
 	}
-	var result domain.Result
-	err := s.transact(ctx, func(tx pgx.Tx) error {
-		var err error
-		result, err = s.apply(ctx, tx, op)
-		return err
+	result, replay, err := idempotent(ctx, s, "financial", key, op, func(tx pgx.Tx) (domain.Result, error) {
+		return s.apply(ctx, tx, op)
 	})
 	if err != nil {
 		return domain.Result{}, err
 	}
+	result.Replayed = replay
 	return result, nil
 }
 

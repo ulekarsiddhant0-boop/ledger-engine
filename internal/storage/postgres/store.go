@@ -16,7 +16,16 @@ import (
 type Store struct {
 	pool      *pgxpool.Pool
 	lockNanos atomic.Uint64
+	crashHook func(crashStage)
 }
+
+type crashStage string
+
+const (
+	duringExecution crashStage = "during_execution"
+	beforeCommit    crashStage = "before_commit"
+	afterCommit     crashStage = "after_commit"
+)
 
 // New uses a caller-owned connection pool.
 func New(pool *pgxpool.Pool) *Store {
@@ -53,7 +62,26 @@ type queries interface {
 }
 
 func (s *Store) transact(ctx context.Context, operation func(pgx.Tx) error) error {
-	return storageError(pgx.BeginFunc(ctx, s.pool, operation))
+	tx, err := s.pool.Begin(ctx)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback(ctx)
+	if err := operation(tx); err != nil {
+		return storageError(err)
+	}
+	s.atCrashBoundary(beforeCommit)
+	if err := tx.Commit(ctx); err != nil {
+		return storageError(err)
+	}
+	s.atCrashBoundary(afterCommit)
+	return nil
+}
+
+func (s *Store) atCrashBoundary(stage crashStage) {
+	if s.crashHook != nil {
+		s.crashHook(stage)
+	}
 }
 
 func storageError(err error) error {

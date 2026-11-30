@@ -19,7 +19,7 @@ func scanAccount(row pgx.Row) (domain.Account, error) {
 	return account, storageError(err)
 }
 
-func (s *Store) CreateAccount(ctx context.Context, _ string, requested domain.AccountSpec) (domain.Account, error) {
+func (s *Store) CreateAccount(ctx context.Context, key string, requested domain.AccountSpec) (domain.Account, error) {
 	a, err := requested.Normalize()
 	if err != nil {
 		return domain.Account{}, err
@@ -27,16 +27,14 @@ func (s *Store) CreateAccount(ctx context.Context, _ string, requested domain.Ac
 	if a.Shards != 1 {
 		return domain.Account{}, fmt.Errorf("%w: selected strategy requires unsharded accounts", domain.ErrInvalid)
 	}
-	var newAccount domain.Account
-	err = s.transact(ctx, func(tx pgx.Tx) error {
+	newAccount, _, err := idempotent(ctx, s, "account", key, a, func(tx pgx.Tx) (domain.Account, error) {
 		if a.ID == "" {
 			a.ID = domain.NewID()
 		}
 		row := tx.QueryRow(ctx, `INSERT INTO accounts (id, kind, currency, overdraft, shard_count, normal)
 			VALUES ($1,$2,$3,$4,$5,$6) RETURNING `+accountFields,
 			a.ID, a.Kind, a.Currency, a.Overdraft, a.Shards, a.Kind.NormalSide())
-		newAccount, err = scanAccount(row)
-		return err
+		return scanAccount(row)
 	})
 	if err != nil {
 		return domain.Account{}, err
