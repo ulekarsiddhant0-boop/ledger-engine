@@ -27,7 +27,7 @@ func (s *Store) CreateAccount(ctx context.Context, key string, requested domain.
 	if a.Shards != 1 {
 		return domain.Account{}, fmt.Errorf("%w: selected strategy requires unsharded accounts", domain.ErrInvalid)
 	}
-	newAccount, _, err := idempotent(ctx, s, "account", key, a, func(tx pgx.Tx) (domain.Account, error) {
+	newAccount, _, err := idempotent(ctx, s, "account", key, a, func(ctx context.Context, tx pgx.Tx) (domain.Account, error) {
 		if a.ID == "" {
 			a.ID = domain.NewID()
 		}

@@ -42,7 +42,7 @@ func (s *Store) Apply(ctx context.Context, key string, op domain.Operation) (dom
 	if err := op.Validate(); err != nil {
 		return domain.Result{}, err
 	}
-	result, replay, err := idempotent(ctx, s, "financial", key, op, func(tx pgx.Tx) (domain.Result, error) {
+	result, replay, err := idempotent(ctx, s, "financial", key, op, func(ctx context.Context, tx pgx.Tx) (domain.Result, error) {
 		return s.apply(ctx, tx, op)
 	})
 	if err != nil {

@@ -7,8 +7,11 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"strconv"
 	"syscall"
 	"time"
+
+	"github.com/jackc/pgx/v5/pgxpool"
 
 	"ledger-engine/internal/api"
 	"ledger-engine/internal/storage/postgres"
@@ -48,10 +51,17 @@ func run(ctx context.Context, logger *slog.Logger) error {
 	if strategy == "" {
 		strategy = postgres.Ordered
 	}
-	store, err := postgres.NewWithStrategy(pool, strategy)
+	store, err := newStore(pool, strategy)
 	if err != nil {
 		return err
 	}
+	defer func() {
+		shutdown, cancel := context.WithTimeout(context.Background(), timeout+3*time.Second)
+		defer cancel()
+		if err := store.Close(shutdown); err != nil {
+			logger.Error("ledger writer shutdown incomplete")
+		}
+	}()
 	handler, err := api.New(store, api.Config{
 		APIToken: os.Getenv("LEDGER_API_TOKEN"), AdminToken: os.Getenv("LEDGER_ADMIN_TOKEN"),
 		RequestTimeout: timeout, Logger: logger,
@@ -84,4 +94,35 @@ func run(ctx context.Context, logger *slog.Logger) error {
 		}
 	}
 	return nil
+}
+
+func newStore(pool *pgxpool.Pool, strategy postgres.Strategy) (*postgres.Store, error) {
+	if strategy != postgres.GroupCommit {
+		return postgres.NewWithStrategy(pool, strategy)
+	}
+	options := postgres.GroupOptions{}
+	for _, setting := range []struct {
+		env string
+		dst *int
+	}{
+		{"LEDGER_GROUP_SHARDS", &options.Shards},
+		{"LEDGER_GROUP_QUEUE", &options.QueueCapacity},
+		{"LEDGER_GROUP_BATCH", &options.BatchSize},
+	} {
+		if value := os.Getenv(setting.env); value != "" {
+			n, err := strconv.Atoi(value)
+			if err != nil || n < 1 {
+				return nil, errors.New(setting.env + " must be a positive integer")
+			}
+			*setting.dst = n
+		}
+	}
+	if value := os.Getenv("LEDGER_GROUP_WAIT"); value != "" {
+		wait, err := time.ParseDuration(value)
+		if err != nil || wait <= 0 {
+			return nil, errors.New("LEDGER_GROUP_WAIT must be a positive Go duration")
+		}
+		options.MaxWait = wait
+	}
+	return postgres.NewWithGroupOptions(pool, options)
 }

@@ -19,6 +19,7 @@ import (
 type Store struct {
 	pool            *pgxpool.Pool
 	strategy        Strategy
+	group           *groupWriter
 	lockNanos       atomic.Uint64
 	dbTxnNanos      atomic.Uint64
 	dbTxns          atomic.Uint64
@@ -34,6 +35,7 @@ type Strategy string
 const (
 	Ordered      Strategy = "rowlock"
 	Serializable Strategy = "serializable"
+	GroupCommit  Strategy = "groupcommit"
 )
 
 type Stats struct {
@@ -44,14 +46,28 @@ type Stats struct {
 	Deadlocks            uint64
 	DeadlockRetries      uint64
 	RetryExhausted       uint64
+	QueueDepth           uint64
+	GroupBatches         uint64
+	GroupRequests        uint64
+	QueueNanos           uint64
+	GroupCommitNanos     uint64
 }
 
 func (s *Store) Stats() Stats {
-	return Stats{
+	result := Stats{
 		LockNanos: s.lockNanos.Load(), DBTransactionNanos: s.dbTxnNanos.Load(), DBTransactions: s.dbTxns.Load(),
 		SerializationRetries: s.retries.Load(), Deadlocks: s.deadlocks.Load(),
 		DeadlockRetries: s.deadlockRetries.Load(), RetryExhausted: s.exhausted.Load(),
 	}
+	if s.group != nil {
+		group := s.group.stats()
+		result.QueueDepth = group.QueueDepth
+		result.GroupBatches = group.GroupBatches
+		result.GroupRequests = group.GroupRequests
+		result.QueueNanos = group.QueueNanos
+		result.GroupCommitNanos = group.GroupCommitNanos
+	}
+	return result
 }
 
 type crashStage string
@@ -68,10 +84,29 @@ func New(pool *pgxpool.Pool) *Store {
 }
 
 func NewWithStrategy(pool *pgxpool.Pool, strategy Strategy) (*Store, error) {
+	if strategy == GroupCommit {
+		return NewWithGroupOptions(pool, GroupOptions{})
+	}
 	if strategy != Ordered && strategy != Serializable {
 		return nil, errors.New("invalid ledger strategy")
 	}
 	return &Store{pool: pool, strategy: strategy}, nil
+}
+
+func NewWithGroupOptions(pool *pgxpool.Pool, options GroupOptions) (*Store, error) {
+	group, err := newGroupWriter(pool, options)
+	if err != nil {
+		return nil, err
+	}
+	return &Store{pool: pool, strategy: GroupCommit, group: group}, nil
+}
+
+// Close drains asynchronous writers. The caller owns the database pool.
+func (s *Store) Close(ctx context.Context) error {
+	if s.group == nil {
+		return nil
+	}
+	return s.group.close(ctx)
 }
 
 func OpenPool(ctx context.Context, connectionURL string) (*pgxpool.Pool, error) {
@@ -103,7 +138,11 @@ type queries interface {
 	Query(context.Context, string, ...any) (pgx.Rows, error)
 }
 
-func (s *Store) transact(ctx context.Context, operation func(pgx.Tx) error) error {
+func (s *Store) transact(ctx context.Context, lockIDs []string, exclusive bool,
+	operation func(context.Context, pgx.Tx) error) error {
+	if s.group != nil {
+		return storageError(s.group.submit(ctx, lockIDs, exclusive, operation))
+	}
 	options := pgx.TxOptions{IsoLevel: pgx.ReadCommitted}
 	if s.strategy == Serializable {
 		options.IsoLevel = pgx.Serializable
@@ -142,7 +181,7 @@ func (s *Store) transact(ctx context.Context, operation func(pgx.Tx) error) erro
 	}
 }
 
-func (s *Store) transactOnce(ctx context.Context, options pgx.TxOptions, operation func(pgx.Tx) error) error {
+func (s *Store) transactOnce(ctx context.Context, options pgx.TxOptions, operation func(context.Context, pgx.Tx) error) error {
 	started := time.Now()
 	defer func() {
 		s.dbTxns.Add(1)
@@ -153,7 +192,7 @@ func (s *Store) transactOnce(ctx context.Context, options pgx.TxOptions, operati
 		return err
 	}
 	defer tx.Rollback(ctx)
-	if err := operation(tx); err != nil {
+	if err := operation(ctx, tx); err != nil {
 		return err
 	}
 	s.atCrashBoundary(beforeCommit)

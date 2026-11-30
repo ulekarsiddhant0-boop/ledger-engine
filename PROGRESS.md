@@ -49,7 +49,12 @@
 - Added optimistic PostgreSQL SERIALIZABLE transactions using snapshot balance reads, bounded retry, jitter and context cancellation. The service selects it with `LEDGER_STRATEGY=serializable`.
 - `go test -v ./internal/storage/postgres -run '^TestSerializable' -count=1` passed both integration cases. Verified PostgreSQL's active isolation level, single financial posting after forced SQLSTATE 40001, bounded exhaustion without persisting the key, and successful reuse after removing the injected failure.
 
-## Phase 9 in progress
+## Phase 9 verified
 
-- Implementing a bounded, per-shard group-commit queue with receipt after durable commit.
+- Added bounded group queues, transaction-scoped advisory protection for cross-partition account sets, per-request savepoints, retry-safe results, and receipts after a synchronous commit. The service selects this mode with `LEDGER_STRATEGY=groupcommit`.
+- `go test -v -count=1 -run '^TestGroup' ./internal/storage/postgres` passed three tests. Verified that another database connection could see the marker only after commit, the worker overrode asynchronous commit, the queue returned backpressure and drained on close, and 32 opposing transfers across distinct worker partitions kept balanced accounts.
+
+## Phase 10 in progress
+
+- Adding physical balance shards with a single-shard credit path, ordered aggregate debit authorization, and capacity-aware routing.
 - No benchmark measurements yet.

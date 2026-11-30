@@ -53,7 +53,7 @@ type operationResponse[T any] struct {
 }
 
 func idempotent[T any](ctx context.Context, store *Store, scope, key string, request any,
-	operation func(pgx.Tx) (T, error)) (T, bool, error) {
+	operation func(context.Context, pgx.Tx) (T, error)) (T, bool, error) {
 	var zero T
 	if !domain.ValidID(key) {
 		return zero, false, fmt.Errorf("%w: invalid idempotency key", domain.ErrInvalid)
@@ -64,7 +64,12 @@ func idempotent[T any](ctx context.Context, store *Store, scope, key string, req
 	}
 	var response operationResponse[T]
 	var replay bool
-	err = store.transact(ctx, func(tx pgx.Tx) error {
+	var lockIDs []string
+	var exclusive bool
+	if store.group != nil {
+		lockIDs, exclusive = groupIDs(scope, key, request)
+	}
+	err = store.transact(ctx, lockIDs, exclusive, func(ctx context.Context, tx pgx.Tx) error {
 		claim, err := tx.Exec(ctx, `INSERT INTO idempotency_keys (scope,key,request_hash)
 			VALUES ($1,$2,$3) ON CONFLICT (scope,key) DO NOTHING`, scope, key, hash[:])
 		if err != nil {
@@ -89,7 +94,7 @@ func idempotent[T any](ctx context.Context, store *Store, scope, key string, req
 		if err != nil {
 			return err
 		}
-		value, err := operation(savepoint)
+		value, err := operation(ctx, savepoint)
 		if err == nil {
 			if err := savepoint.Commit(ctx); err != nil {
 				return err
@@ -126,4 +131,27 @@ func idempotent[T any](ctx context.Context, store *Store, scope, key string, req
 		}
 	}
 	return zero, false, errors.New("invalid stored idempotency result")
+}
+
+func groupIDs(scope, key string, request any) ([]string, bool) {
+	keyID := "key:" + scope + ":" + key
+	switch input := request.(type) {
+	case domain.AccountSpec:
+		if input.ID != "" {
+			return []string{"account:" + input.ID, keyID}, false
+		}
+	case domain.Operation:
+		if input.Source != "" {
+			return []string{"account:" + input.Source, "account:" + input.Destination, keyID}, false
+		}
+		if len(input.Entries) > 0 {
+			ids := make([]string, 0, len(input.Entries)+1)
+			for _, entry := range input.Entries {
+				ids = append(ids, "account:"+entry.AccountID)
+			}
+			return append(ids, keyID), false
+		}
+		return []string{keyID}, true
+	}
+	return []string{keyID}, false
 }
