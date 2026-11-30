@@ -1,0 +1,39 @@
+name: ledger-engine
+
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: ledger_dev
+      POSTGRES_USER: ledger
+      POSTGRES_PASSWORD: ${LEDGER_POSTGRES_PASSWORD:?Set LEDGER_POSTGRES_PASSWORD}
+    ports:
+      - "127.0.0.1:${LEDGER_POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - ledger_dev_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
+
+  postgres-test:
+    image: postgres:17
+    profiles: ["test"]
+    environment:
+      POSTGRES_DB: ledger_test
+      POSTGRES_USER: ledger
+      POSTGRES_PASSWORD: ${LEDGER_TEST_POSTGRES_PASSWORD:?Set LEDGER_TEST_POSTGRES_PASSWORD}
+    ports:
+      - "127.0.0.1:${LEDGER_TEST_POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - ledger_test_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
+
+volumes:
+  ledger_dev_data:
+  ledger_test_data:
