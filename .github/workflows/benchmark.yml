@@ -36,7 +36,7 @@ jobs:
           go-version-file: go.mod
       - name: Run contention study on PostgreSQL 17 (Linux)
         run: |
-          mkdir -p bench-results/ci
+          mkdir -p bench-results
           go run ./cmd/bench -config benchmarks/local-study.json -allow-broken -out bench-results/ci
       - name: Upload benchmark artifacts
         uses: actions/upload-artifact@v4
