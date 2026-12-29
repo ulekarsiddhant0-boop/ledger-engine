@@ -18,7 +18,7 @@ func TestHistoryCursorRoundTripAndValidation(t *testing.T) {
 		t.Fatalf("cursor round-trip mismatch: got %+v", decoded)
 	}
 
-	for _, bad := range []string{"", "not-base64!!!", "YWJj", "MjAyNi0wMS0wMVQwMDowMDowMFp8YmFkfDE"} {
+	for _, bad := range []string{"", "not-base64!!!", "YWJj", "MjAyNi0wMS0wMVQwMDowMDowMFp8YmFkIGlkIXwx"} {
 		if _, err := DecodeHistoryCursor(bad); !errors.Is(err, ErrInvalid) {
 			t.Fatalf("expected ErrInvalid for %q, got %v", bad, err)
 		}

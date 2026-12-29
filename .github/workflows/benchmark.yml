@@ -27,7 +27,7 @@ jobs:
           --health-timeout 5s
           --health-retries 10
     env:
-      DATABASE_URL: postgres://ledger:ledger-ci-bench@127.0.0.1:5432/ledger_bench?sslmode=disable
+      LEDGER_BENCH_DATABASE_URL: postgres://ledger:ledger-ci-bench@127.0.0.1:5432/ledger_bench?sslmode=disable
       TEST_DATABASE_URL: postgres://ledger:ledger-ci-bench@127.0.0.1:5432/ledger_bench?sslmode=disable
     steps:
       - uses: actions/checkout@v4
