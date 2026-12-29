@@ -136,6 +136,20 @@ func (s *Store) Ready(ctx context.Context) error {
 	return s.pool.Ping(ctx)
 }
 
+// CheckDurability verifies PostgreSQL durability settings required for financial correctness.
+func (s *Store) CheckDurability(ctx context.Context) error {
+	for _, setting := range []string{"fsync", "synchronous_commit", "full_page_writes"} {
+		var value string
+		if err := s.pool.QueryRow(ctx, "SHOW "+setting).Scan(&value); err != nil {
+			return fmt.Errorf("check %s: %w", setting, err)
+		}
+		if value != "on" {
+			return fmt.Errorf("durability violation: %s=%s (expected on)", setting, value)
+		}
+	}
+	return nil
+}
+
 type queries interface {
 	QueryRow(context.Context, string, ...any) pgx.Row
 	Query(context.Context, string, ...any) (pgx.Rows, error)
