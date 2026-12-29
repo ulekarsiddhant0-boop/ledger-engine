@@ -1,12 +1,17 @@
 package api
 
 import (
+	"context"
 	"net/http"
 	"net/url"
 	"strconv"
 
 	"ledger-engine/internal/domain"
 )
+
+type cursorHistoryStore interface {
+	HistoryBefore(context.Context, string, int, *domain.HistoryCursor) ([]domain.HistoryEntry, string, error)
+}
 
 func (s *server) register(mux *http.ServeMux) {
 	mux.HandleFunc("GET /health", health)
@@ -75,9 +80,15 @@ func (s *server) balance(w http.ResponseWriter, r *http.Request) {
 
 func (s *server) history(w http.ResponseWriter, r *http.Request) {
 	query, err := url.ParseQuery(r.URL.RawQuery)
-	if err != nil || len(query) > 1 || (len(query) == 1 && len(query["limit"]) != 1) {
-		writeProblem(w, r, http.StatusBadRequest, "invalid_query", "only one limit value is allowed")
+	if err != nil {
+		writeProblem(w, r, http.StatusBadRequest, "invalid_query", "malformed query string")
 		return
+	}
+	for key, values := range query {
+		if (key != "limit" && key != "before") || len(values) != 1 {
+			writeProblem(w, r, http.StatusBadRequest, "invalid_query", "only single limit and before parameters are allowed")
+			return
+		}
 	}
 	limit := 50
 	if values := query["limit"]; len(values) == 1 {
@@ -86,6 +97,27 @@ func (s *server) history(w http.ResponseWriter, r *http.Request) {
 			writeProblem(w, r, http.StatusBadRequest, "invalid_query", "limit must be between 1 and 500")
 			return
 		}
+	}
+	var before *domain.HistoryCursor
+	if values := query["before"]; len(values) == 1 {
+		decoded, err := domain.DecodeHistoryCursor(values[0])
+		if err != nil {
+			writeProblem(w, r, http.StatusBadRequest, "invalid_query", err.Error())
+			return
+		}
+		before = &decoded
+	}
+	if cs, ok := s.store.(cursorHistoryStore); ok {
+		entries, nextCursor, err := cs.HistoryBefore(r.Context(), r.PathValue("id"), limit, before)
+		if err != nil {
+			writeError(w, r, err)
+			return
+		}
+		if nextCursor != "" {
+			w.Header().Set("X-Next-Cursor", nextCursor)
+		}
+		writeJSON(w, http.StatusOK, entries)
+		return
 	}
 	entries, err := s.store.History(r.Context(), r.PathValue("id"), limit)
 	respond(w, r, entries, err)

@@ -68,30 +68,66 @@ func (s *Store) Balance(ctx context.Context, id string) (domain.Balance, error) 
 }
 
 func (s *Store) History(ctx context.Context, id string, limit int) ([]domain.HistoryEntry, error) {
+	entries, _, err := s.HistoryBefore(ctx, id, limit, nil)
+	return entries, err
+}
+
+// HistoryBefore returns up to limit posted entries strictly older than before
+// using keyset pagination ordered by (posted_at DESC, transaction_id DESC, entry_no DESC).
+// A non-empty nextCursor indicates at least one additional entry exists.
+func (s *Store) HistoryBefore(ctx context.Context, id string, limit int, before *domain.HistoryCursor) ([]domain.HistoryEntry, string, error) {
 	if !domain.ValidID(id) || limit < 1 || limit > 500 {
-		return nil, domain.ErrInvalid
+		return nil, "", domain.ErrInvalid
 	}
 	if _, err := s.Account(ctx, id); err != nil {
-		return nil, err
+		return nil, "", err
 	}
-	rows, err := s.pool.Query(ctx, `SELECT e.account_id, e.currency, e.side, e.amount, e.transaction_id,
-		t.kind, e.entry_no, e.shard, t.posted_at
-		FROM ledger_entries e JOIN ledger_transactions t ON t.id = e.transaction_id
-		WHERE e.account_id = $1 AND t.state = 'POSTED'
-		ORDER BY t.posted_at DESC, t.id DESC, e.entry_no DESC LIMIT $2`, id, limit)
+	var (
+		rows pgx.Rows
+		err  error
+	)
+	fetchLimit := limit + 1
+	if before == nil {
+		rows, err = s.pool.Query(ctx, `SELECT e.account_id, e.currency, e.side, e.amount, e.transaction_id,
+			t.kind, e.entry_no, e.shard, t.posted_at
+			FROM ledger_entries e JOIN ledger_transactions t ON t.id = e.transaction_id
+			WHERE e.account_id = $1 AND t.state = 'POSTED'
+			ORDER BY t.posted_at DESC, t.id DESC, e.entry_no DESC LIMIT $2`, id, fetchLimit)
+	} else {
+		rows, err = s.pool.Query(ctx, `SELECT e.account_id, e.currency, e.side, e.amount, e.transaction_id,
+			t.kind, e.entry_no, e.shard, t.posted_at
+			FROM ledger_entries e JOIN ledger_transactions t ON t.id = e.transaction_id
+			WHERE e.account_id = $1 AND t.state = 'POSTED'
+				AND (t.posted_at, t.id, e.entry_no) < ($2, $3, $4)
+			ORDER BY t.posted_at DESC, t.id DESC, e.entry_no DESC LIMIT $5`,
+			id, before.PostedAt, before.TransactionID, before.Number, fetchLimit)
+	}
 	if err != nil {
-		return nil, err
+		return nil, "", err
 	}
 	defer rows.Close()
-	history := make([]domain.HistoryEntry, 0)
+	history := make([]domain.HistoryEntry, 0, limit)
 	for rows.Next() {
 		var entry domain.HistoryEntry
 		if err := rows.Scan(&entry.AccountID, &entry.Currency, &entry.Side, &entry.Amount, &entry.TransactionID,
 			&entry.Kind, &entry.Number, &entry.Shard, &entry.PostedAt); err != nil {
-			return nil, err
+			return nil, "", err
 		}
 		entry.PostedAt = entry.PostedAt.UTC()
 		history = append(history, entry)
 	}
-	return history, rows.Err()
+	if err := rows.Err(); err != nil {
+		return nil, "", err
+	}
+	nextCursor := ""
+	if len(history) > limit {
+		history = history[:limit]
+		last := history[len(history)-1]
+		nextCursor = domain.EncodeHistoryCursor(domain.HistoryCursor{
+			PostedAt:      last.PostedAt,
+			TransactionID: last.TransactionID,
+			Number:        last.Number,
+		})
+	}
+	return history, nextCursor, nil
 }
